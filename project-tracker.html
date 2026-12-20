@@ -1,0 +1,2571 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Diabetes Risk Project Tracker</title><meta name="claude:search" content="A checklist tracker for a diabetes-risk prediction data analytics project, organised by the six phases of the Data Analytics Lifecycle. Tick tasks and save, compare results with target metrics, see findings charts, and keep a log of mistakes, challenges, strengths and opportunities. A clinical dashboard look with light and dark themes, like a lab notebook or project board."><meta name="claude:viewport-fit-sides" content="cover"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"><style id="tracker-style">
+/* Layout: clinical lab-notebook dashboard. Summary band, DALC phase rail, then the working sections (checklist, outcomes, log, folder). */
+:root {
+  --bg: #f4f7f9; --surface: #ffffff; --surface-2: #edf2f5; --ink: #13202b; --muted: #56636f; --line: #dbe3e9;
+  --accent: #1f6fd1; --accent-ink: #ffffff; --accent-soft: #e5effb;
+  --good: #0a7d1f; --good-mark: #0aac23; --good-soft: #e2f4e5;
+  --warn: #8f5400; --warn-soft: #fdf0d8; --crit: #b3261e; --crit-mark: #dc3c3d; --crit-soft: #fbe6e4;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --grid: #e7e7e7; --axis: #c2c2c2; --on-fill: #ffffff;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1419; --surface: #151d24; --surface-2: #1b252d; --ink: #e6edf2; --muted: #98a6b2; --line: #27323b;
+    --accent: #4d9bef; --accent-ink: #0b1520; --accent-soft: #16283b;
+    --good: #5fd06a; --good-mark: #0aac23; --good-soft: #13301b;
+    --warn: #f2b544; --warn-soft: #33270f; --crit: #f07b7b; --crit-mark: #eb6263; --crit-soft: #3a1c1c;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --grid: #303030; --axis: #474747; --on-fill: #ffffff;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1419; --surface: #151d24; --surface-2: #1b252d; --ink: #e6edf2; --muted: #98a6b2; --line: #27323b;
+  --accent: #4d9bef; --accent-ink: #0b1520; --accent-soft: #16283b;
+  --good: #5fd06a; --good-mark: #0aac23; --good-soft: #13301b;
+  --warn: #f2b544; --warn-soft: #33270f; --crit: #f07b7b; --crit-mark: #eb6263; --crit-soft: #3a1c1c;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --grid: #303030; --axis: #474747; --on-fill: #ffffff;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+button, input, select, textarea { font: inherit; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--body); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h2 { font-size: 1.55rem; font-weight: 600; }
+h3 { font-size: 1.08rem; font-weight: 600; }
+p { margin: 0; }
+a { color: var(--accent); }
+.mono { font-family: var(--mono); font-size: 0.86em; }
+.muted { color: var(--muted); }
+.eyebrow { font-family: var(--mono); font-size: 0.76rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+.hero { background: var(--surface); border-bottom: 1px solid var(--line); }
+.hero-in { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 32px; padding-block: 36px 30px; align-items: start; }
+.hero h1 { font-size: clamp(2rem, 4.6vw, 3.1rem); font-weight: 700; letter-spacing: -0.02em; margin-top: 10px; }
+.lede { margin-top: 12px; max-width: 58ch; color: var(--muted); font-size: 1.04rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); font-size: 0.8rem; font-weight: 500; color: var(--ink); white-space: nowrap; }
+.chip.good { background: var(--good-soft); border-color: transparent; color: var(--good); }
+.chip.warn { background: var(--warn-soft); border-color: transparent; color: var(--warn); }
+.chip.crit { background: var(--crit-soft); border-color: transparent; color: var(--crit); }
+.chip.accent { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+.stat-panel { display: grid; gap: 14px; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); }
+.big { font-family: var(--display); font-size: 2.6rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.meter { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.meter > span { display: block; height: 100%; background: var(--good-mark); border-radius: 999px; }
+.next { border-top: 1px solid var(--line); padding-top: 12px; display: grid; gap: 4px; }
+.next strong { font-weight: 600; }
+
+.topnav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 6; background: var(--surface); border-bottom: 1px solid var(--line); }
+.topnav .wrap { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.topnav a { padding: 12px 12px; color: var(--muted); text-decoration: none; font-weight: 500; font-size: 0.92rem; white-space: nowrap; border-bottom: 2px solid transparent; }
+.topnav a:hover { color: var(--ink); border-bottom-color: var(--accent); }
+
+.notice { margin-top: 16px; padding: 10px 14px; border-radius: 8px; background: var(--accent-soft); color: var(--ink); font-size: 0.9rem; }
+.notice.warn { background: var(--warn-soft); }
+
+section.block { padding-block: 44px 8px; scroll-margin-top: 56px; }
+.block-head { display: grid; gap: 6px; margin-bottom: 22px; max-width: 70ch; }
+
+.overview { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 28px; align-items: start; }
+.ring-box { display: grid; justify-items: center; gap: 8px; }
+.ring-box svg { width: 100%; max-width: 250px; height: auto; }
+.phase-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.phase-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.phase-card .row { display: flex; justify-content: space-between; align-items: center; gap: 6px 8px; flex-wrap: wrap; }
+.mono { overflow-wrap: anywhere; }
+.phase-num { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); }
+.mini { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.mini > span { display: block; height: 100%; background: var(--accent); }
+.mini.full > span { background: var(--good-mark); }
+.meta { font-size: 0.82rem; color: var(--muted); }
+
+.timeline { margin-top: 26px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; overflow-x: auto; }
+.tl-grid { display: grid; grid-template-columns: 170px repeat(8, minmax(46px, 1fr)); gap: 6px 4px; min-width: 560px; align-items: center; font-size: 0.84rem; }
+.tl-head { font-family: var(--mono); font-size: 0.74rem; color: var(--muted); text-align: center; }
+.tl-bar { height: 22px; border-radius: 4px; background: var(--line); }
+.tl-bar.done { background: var(--good-mark); }
+.tl-bar.active { background: var(--accent); }
+
+.phase { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 12px; }
+.phase > summary { list-style: none; cursor: pointer; padding: 14px 16px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: center; }
+.phase > summary::-webkit-details-marker { display: none; }
+.phase > summary .t { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.phase > summary .caret { transition: transform 0.15s; color: var(--muted); }
+.phase[open] > summary .caret { transform: rotate(90deg); }
+.tasks { list-style: none; margin: 0; padding: 0 16px 12px; display: grid; }
+.task { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 9px 0; border-top: 1px solid var(--line); }
+.task input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--good-mark); cursor: pointer; }
+.task input:disabled { cursor: default; }
+.task label { cursor: pointer; }
+.task.done label { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--axis); }
+.task .when { font-family: var(--mono); font-size: 0.74rem; color: var(--muted); white-space: nowrap; padding-top: 2px; }
+.task.pending .when { color: var(--warn); }
+.checkpoint { margin: 0 16px 14px; padding: 10px 12px; border-radius: 8px; background: var(--surface-2); font-size: 0.9rem; }
+.checkpoint b { font-family: var(--mono); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 500; margin-right: 6px; }
+
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.panel svg { width: 100%; height: auto; display: block; overflow: visible; }
+.panel .cap { font-size: 0.84rem; color: var(--muted); }
+.panel svg.roc { max-width: 340px; margin: 0 auto; }
+.sub { margin: 30px 0 12px; display: grid; gap: 4px; }
+svg text { font-family: var(--body); fill: var(--muted); font-size: 12px; }
+svg text.ink { fill: var(--ink); }
+svg text.on-fill { fill: var(--on-fill); font-weight: 600; }
+svg text.strong { fill: var(--ink); font-weight: 600; }
+.gridline { stroke: var(--grid); stroke-width: 1; }
+.axisline { stroke: var(--axis); stroke-width: 1; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.84rem; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+.cm { display: grid; grid-template-columns: 92px repeat(2, minmax(0, 1fr)); gap: 4px; font-size: 0.86rem; }
+.cm .h { font-family: var(--mono); font-size: 0.74rem; color: var(--muted); padding: 4px; align-self: end; }
+.cm .rh { font-family: var(--mono); font-size: 0.74rem; color: var(--muted); align-self: center; }
+.cm .c { padding: 10px; border-radius: 6px; background: var(--surface-2); display: grid; gap: 2px; }
+.cm .c b { font-family: var(--mono); font-size: 0.78rem; }
+.cm .c.fn { background: var(--crit-soft); }
+.cm .c.fn b { color: var(--crit); }
+.cm .c.tp { background: var(--good-soft); }
+.cm .c.tp b { color: var(--good); }
+
+.hyp { display: grid; gap: 8px; }
+.hyp .row { display: flex; justify-content: space-between; gap: 8px; align-items: center; flex-wrap: wrap; }
+.hyp .id { font-family: var(--mono); font-weight: 500; }
+.field { display: grid; gap: 4px; font-size: 0.84rem; color: var(--muted); }
+select, input[type="text"], textarea { font: inherit; font-size: 0.9rem; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; width: 100%; }
+textarea { min-height: 64px; resize: vertical; }
+
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.filter { font: inherit; font-size: 0.86rem; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.filter[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.log-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.entry { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.entry.pending { border-style: dashed; border-color: var(--warn); }
+.entry .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.entry .sol { border-left: 3px solid var(--good-mark); padding-left: 10px; font-size: 0.92rem; }
+.entry .sol b { color: var(--good); font-weight: 600; }
+.del { font: inherit; font-size: 0.78rem; background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 6px; padding: 2px 8px; cursor: pointer; }
+.del:hover { color: var(--crit); border-color: var(--crit); }
+.add-form { margin-top: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: grid; gap: 10px; }
+.add-form .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.btn { font: inherit; font-weight: 600; font-size: 0.9rem; padding: 8px 16px; border-radius: 8px; border: 1px solid transparent; cursor: pointer; background: var(--accent); color: var(--accent-ink); justify-self: start; }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn:disabled { opacity: 0.5; cursor: default; }
+
+.tree { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow-x: auto; }
+.tree table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.tree td { padding: 9px 14px; border-top: 1px solid var(--line); vertical-align: top; }
+.tree tr:first-child td { border-top: none; }
+.tree td:first-child { font-family: var(--mono); font-size: 0.82rem; white-space: nowrap; }
+
+footer { padding-block: 40px 110px; color: var(--muted); font-size: 0.84rem; }
+
+.savebar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; background: var(--ink); color: var(--surface); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.savebar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 12px; flex-wrap: wrap; }
+.savebar .btn { background: var(--good-mark); color: #ffffff; }
+.savebar .btn.ghost { background: transparent; color: var(--surface); border-color: var(--muted); }
+.savebar .actions { display: flex; gap: 8px; }
+
+#tip { position: fixed; z-index: 20; pointer-events: none; background: var(--ink); color: var(--surface); font-size: 0.8rem; padding: 6px 9px; border-radius: 6px; max-width: 260px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); }
+
+@media (max-width: 900px) {
+  .hero-in, .overview { grid-template-columns: minmax(0, 1fr); }
+  .three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .phase-grid, .three, .two, .log-grid, .add-form .grid { grid-template-columns: minmax(0, 1fr); }
+  .task { grid-template-columns: 22px minmax(0, 1fr); }
+  .task .when { grid-column: 2; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style></head><body><div id="app"></div><script type="application/json" id="tracker-state">{
+ "rev": 6,
+ "updated": "2026-12-13",
+ "liveUrl": "https://claude.ai/artifact/CHejxzbfZ6W7DJzgTFFuL4",
+ "phases": [
+  {
+   "id": "p1",
+   "num": 1,
+   "name": "Discovery",
+   "section": "§4",
+   "weeks": [
+    1,
+    1
+   ],
+   "notebook": "The approved proposal",
+   "checkpoint": "Is there enough information to draft an analytic plan and share it for peer review?",
+   "tasks": [
+    {
+     "id": "p1-domain",
+     "text": "Learn the business domain and choose the dataset (Pima Indians Diabetes, 768 patients)",
+     "done": true,
+     "doneOn": "2026-11-19"
+    },
+    {
+     "id": "p1-frame",
+     "text": "Frame the problem as supervised binary classification",
+     "done": true,
+     "doneOn": "2026-11-19"
+    },
+    {
+     "id": "p1-stake",
+     "text": "Identify key roles and stakeholders (proposal Table 2)",
+     "done": true,
+     "doneOn": "2026-11-26"
+    },
+    {
+     "id": "p1-ih",
+     "text": "Write research questions RQ1–RQ3 and initial hypotheses IH1–IH3",
+     "done": true,
+     "doneOn": "2026-11-19"
+    },
+    {
+     "id": "p1-criteria",
+     "text": "Set success and failure criteria: recall ≥ 0.70 and ROC-AUC ≥ 0.80",
+     "done": true,
+     "doneOn": "2026-11-26"
+    },
+    {
+     "id": "p1-approve",
+     "text": "Get the DALC proposal approved by the sponsor (Mr. Kometa)",
+     "done": true,
+     "doneOn": "2026-12-01"
+    }
+   ]
+  },
+  {
+   "id": "p2",
+   "num": 2,
+   "name": "Data Preparation",
+   "section": "§5",
+   "weeks": [
+    2,
+    3
+   ],
+   "notebook": "notebooks/01_data_preparation.ipynb",
+   "checkpoint": "Is there enough good-quality data to start building the model?",
+   "tasks": [
+    {
+     "id": "p2-sandbox",
+     "text": "Set up the analytic sandbox: project folder with data/raw kept untouched",
+     "done": true,
+     "doneOn": "2026-12-01"
+    },
+    {
+     "id": "p2-etlt",
+     "text": "Load the raw CSV unchanged into pandas (ETLT)",
+     "done": true,
+     "doneOn": "2026-12-01"
+    },
+    {
+     "id": "p2-learn",
+     "text": "Learn about the data: info, describe, count disguised zeros, class balance",
+     "done": true,
+     "doneOn": "2026-12-01"
+    },
+    {
+     "id": "p2-recode",
+     "text": "Recode impossible zeros as NaN → data/processed/diabetes_recoded.csv",
+     "done": true,
+     "doneOn": "2026-12-01"
+    },
+    {
+     "id": "p2-median",
+     "text": "Median imputation → data/processed/diabetes_clean.csv",
+     "done": true,
+     "doneOn": "2026-12-01"
+    },
+    {
+     "id": "p2-iter",
+     "text": "Compare median vs iterative imputation for Insulin and SkinThickness",
+     "done": true,
+     "doneOn": "2026-12-01"
+    },
+    {
+     "id": "p2-survey",
+     "text": "Survey and visualise: before/after histograms and boxplots → outputs/figures/",
+     "done": true,
+     "doneOn": "2026-12-01"
+    },
+    {
+     "id": "p2-run",
+     "text": "Run notebook 01 yourself and make sure you can explain every step",
+     "done": true,
+     "doneOn": "2026-12-12"
+    },
+    {
+     "id": "p2-shots",
+     "text": "Screenshot the zero-count and imputation tables into screenshots/",
+     "done": true,
+     "doneOn": "2026-12-12"
+    },
+    {
+     "id": "p2-check",
+     "text": "Checkpoint answered: enough good-quality data to start building the model",
+     "done": true,
+     "doneOn": "2026-12-12"
+    }
+   ]
+  },
+  {
+   "id": "p3",
+   "num": 3,
+   "name": "Model Planning",
+   "section": "§6",
+   "weeks": [
+    4,
+    4
+   ],
+   "notebook": "notebooks/02_model_planning.ipynb",
+   "checkpoint": "Is there a good idea of which models to try, and can the analytic plan be refined?",
+   "tasks": [
+    {
+     "id": "p3-box",
+     "text": "Boxplot every clinical variable by Outcome",
+     "done": true,
+     "doneOn": "2026-12-07"
+    },
+    {
+     "id": "p3-corr",
+     "text": "Correlation heatmap; note strongly correlated pairs",
+     "done": true,
+     "doneOn": "2026-12-07"
+    },
+    {
+     "id": "p3-ih1",
+     "text": "First look at IH1: which variable separates the two outcomes most?",
+     "done": true,
+     "doneOn": "2026-12-07"
+    },
+    {
+     "id": "p3-ih2",
+     "text": "IH2: diabetes rate across BMI (≥ 30) × age (≥ 40) groups",
+     "done": true,
+     "doneOn": "2026-12-07"
+    },
+    {
+     "id": "p3-vars",
+     "text": "Decide which variables to keep (drop redundant ones, if any)",
+     "done": true,
+     "doneOn": "2026-12-07"
+    },
+    {
+     "id": "p3-models",
+     "text": "Confirm the three candidate models and why each was chosen",
+     "done": true,
+     "doneOn": "2026-12-07"
+    },
+    {
+     "id": "p3-run",
+     "text": "Run notebook 02 yourself and make sure you can explain the IH2 chart",
+     "done": true,
+     "doneOn": "2026-12-13"
+    },
+    {
+     "id": "p3-shots",
+     "text": "Screenshot the separation table and the IH2 rates into screenshots/",
+     "done": true,
+     "doneOn": "2026-12-13"
+    },
+    {
+     "id": "p3-check",
+     "text": "Checkpoint answered: clear idea of which models to try",
+     "done": false,
+     "doneOn": null
+    }
+   ]
+  },
+  {
+   "id": "p4",
+   "num": 4,
+   "name": "Model Building",
+   "section": "§7",
+   "weeks": [
+    5,
+    6
+   ],
+   "notebook": "notebooks/03_model_building.ipynb",
+   "checkpoint": "Is the model robust enough to solve the problem, or has the approach clearly failed?",
+   "tasks": [
+    {
+     "id": "p4-split",
+     "text": "Stratified 70/30 train/test split with a fixed random seed",
+     "done": true,
+     "doneOn": "2026-12-12"
+    },
+    {
+     "id": "p4-pipe",
+     "text": "Pipeline that fits the imputer on the training set only (no leakage)",
+     "done": true,
+     "doneOn": "2026-12-12"
+    },
+    {
+     "id": "p4-scale",
+     "text": "Standardise the variables for logistic regression, inside the pipeline (added in Phase 3)",
+     "done": true,
+     "doneOn": "2026-12-12"
+    },
+    {
+     "id": "p4-glu",
+     "text": "Glucose-only logistic regression as a second baseline (added in Phase 3)",
+     "done": true,
+     "doneOn": "2026-12-12"
+    },
+    {
+     "id": "p4-lr",
+     "text": "Logistic regression with class weights, 5-fold cross-validation",
+     "done": true,
+     "doneOn": "2026-12-12"
+    },
+    {
+     "id": "p4-dt",
+     "text": "Decision tree: tune max_depth with 5-fold cross-validation",
+     "done": true,
+     "doneOn": "2026-12-12"
+    },
+    {
+     "id": "p4-rf",
+     "text": "Random forest: tune n_estimators and max_depth with 5-fold cross-validation",
+     "done": true,
+     "doneOn": "2026-12-12"
+    },
+    {
+     "id": "p4-imp",
+     "text": "Compare median vs iterative imputation inside cross-validation",
+     "done": true,
+     "doneOn": "2026-12-12"
+    },
+    {
+     "id": "p4-rq2",
+     "text": "RQ2: retrain the best model on the uncleaned data and compare",
+     "done": true,
+     "doneOn": "2026-12-12"
+    },
+    {
+     "id": "p4-thr",
+     "text": "Fix the decision threshold on training data only, before opening the test set",
+     "done": true,
+     "doneOn": "2026-12-12"
+    },
+    {
+     "id": "p4-run",
+     "text": "Run notebook 03 yourself and make sure you can explain the threshold choice",
+     "done": true,
+     "doneOn": "2026-12-13"
+    },
+    {
+     "id": "p4-shots",
+     "text": "Screenshot the model comparison and threshold tables into screenshots/",
+     "done": true,
+     "doneOn": "2026-12-13"
+    },
+    {
+     "id": "p4-check",
+     "text": "Checkpoint answered: model robust enough, or approach failed",
+     "done": false,
+     "doneOn": null
+    }
+   ]
+  },
+  {
+   "id": "p5",
+   "num": 5,
+   "name": "Communicate Results",
+   "section": "§8",
+   "weeks": [
+    7,
+    7
+   ],
+   "notebook": "notebooks/04_communicate_results.ipynb",
+   "checkpoint": "Did the project succeed or fail against the criteria set in Discovery?",
+   "tasks": [
+    {
+     "id": "p5-eval",
+     "text": "Evaluate each model once on the test set: precision, recall, F1, ROC-AUC",
+     "done": true,
+     "doneOn": "2026-12-13"
+    },
+    {
+     "id": "p5-cm",
+     "text": "Confusion matrix for each model",
+     "done": true,
+     "doneOn": "2026-12-13"
+    },
+    {
+     "id": "p5-roc",
+     "text": "ROC curves of all three models on one chart",
+     "done": true,
+     "doneOn": "2026-12-13"
+    },
+    {
+     "id": "p5-criteria",
+     "text": "Compare the results with the success and failure criteria",
+     "done": true,
+     "doneOn": "2026-12-13"
+    },
+    {
+     "id": "p5-ih1",
+     "text": "Test IH1 with feature importances and logistic-regression coefficients",
+     "done": true,
+     "doneOn": "2026-12-13"
+    },
+    {
+     "id": "p5-ih2",
+     "text": "Test IH2 with a BMI × Age interaction term",
+     "done": true,
+     "doneOn": "2026-12-13"
+    },
+    {
+     "id": "p5-ih3",
+     "text": "Test IH3 by comparing the three models",
+     "done": true,
+     "doneOn": "2026-12-13"
+    },
+    {
+     "id": "p5-write",
+     "text": "Write key findings, caveats, limitations and future work",
+     "done": true,
+     "doneOn": "2026-12-13"
+    },
+    {
+     "id": "p5-run",
+     "text": "Run notebook 04 yourself and make sure you can explain each accept/reject decision",
+     "done": false,
+     "doneOn": null
+    },
+    {
+     "id": "p5-check",
+     "text": "Checkpoint answered: the project met its success criteria",
+     "done": false,
+     "doneOn": null
+    }
+   ]
+  },
+  {
+   "id": "p6",
+   "num": 6,
+   "name": "Operationalise",
+   "section": "§9",
+   "weeks": [
+    8,
+    8
+   ],
+   "notebook": "reports/ and presentations/",
+   "checkpoint": "Does every stakeholder have the deliverable they need?",
+   "tasks": [
+    {
+     "id": "p6-export",
+     "text": "Export every notebook to HTML/PDF into reports/",
+     "done": false,
+     "doneOn": null
+    },
+    {
+     "id": "p6-sponsor",
+     "text": "Presentation for the project sponsor: short and visual → presentations/",
+     "done": false,
+     "doneOn": null
+    },
+    {
+     "id": "p6-analyst",
+     "text": "Presentation for analysts: ROC curves, confusion matrices → presentations/",
+     "done": false,
+     "doneOn": null
+    },
+    {
+     "id": "p6-spec",
+     "text": "Technical specification: cleaning steps, model, threshold, expected inputs",
+     "done": false,
+     "doneOn": null
+    },
+    {
+     "id": "p6-pilot",
+     "text": "Pilot outline: clinic screening aid, monitoring, out-of-range alerts, retraining",
+     "done": false,
+     "doneOn": null
+    },
+    {
+     "id": "p6-report",
+     "text": "Final report → reports/final/",
+     "done": false,
+     "doneOn": null
+    },
+    {
+     "id": "p6-submit",
+     "text": "Submit to Mr. Kometa",
+     "done": false,
+     "doneOn": null
+    }
+   ]
+  }
+ ],
+ "hypotheses": [
+  {
+   "id": "IH1",
+   "text": "Glucose is the single strongest predictor of diabetes risk.",
+   "test": "First look in Phase 3 (boxplots); tested in Phase 5 with random-forest feature importances and logistic-regression coefficients.",
+   "status": "supported",
+   "evidence": "Accepted. Glucose ranks first in both models: random-forest importance 0.33 (BMI 0.18), and the largest logistic-regression coefficient (0.97, odds ratio 2.6). On its own it already reaches ROC-AUC 0.80 on the test set."
+  },
+  {
+   "id": "IH2",
+   "text": "High BMI and older age together raise risk more than either does alone (an interaction).",
+   "test": "Phase 3 diabetes rates for BMI ≥ 30 × age ≥ 40 groups; Phase 5 interaction term in the logistic regression.",
+   "status": "rejected",
+   "evidence": "Rejected. The BMI × Age term is small (0.06) and its 95% interval, -0.19 to 0.30, includes 0 (p = 0.65). Patients with both have the highest rate (60%), but no more than the 64% expected from adding the two effects."
+  },
+  {
+   "id": "IH3",
+   "text": "Random forest beats logistic regression and a single decision tree.",
+   "test": "Phase 5: test-set recall, F1-score and ROC-AUC of all three models.",
+   "status": "rejected",
+   "evidence": "Rejected. On the test set random forest and logistic regression are tied (ROC-AUC 0.837 each). Random forest clearly beats only the decision tree (0.792)."
+  }
+ ],
+ "results": {
+  "targets": {
+   "recall": 0.7,
+   "recallFail": 0.6,
+   "auc": 0.8
+  },
+  "models": [
+   {
+    "name": "Always predict “no diabetes”",
+    "baseline": true,
+    "recall": 0,
+    "auc": 0.5
+   },
+   {
+    "name": "Glucose only (baseline)",
+    "baseline": true,
+    "recall": 0.654,
+    "auc": 0.797
+   },
+   {
+    "name": "Logistic regression",
+    "recall": 0.778,
+    "auc": 0.837
+   },
+   {
+    "name": "Decision tree",
+    "recall": 0.79,
+    "auc": 0.792
+   },
+   {
+    "name": "Random forest",
+    "recall": 0.827,
+    "auc": 0.837
+   }
+  ]
+ },
+ "facts": {
+  "rows": 768,
+  "zeros": [
+   {
+    "var": "Insulin",
+    "n": 374
+   },
+   {
+    "var": "SkinThickness",
+    "n": 227
+   },
+   {
+    "var": "BloodPressure",
+    "n": 35
+   },
+   {
+    "var": "BMI",
+    "n": 11
+   },
+   {
+    "var": "Glucose",
+    "n": 5
+   }
+  ],
+  "classes": {
+   "no": 500,
+   "yes": 268
+  },
+  "insulinStd": {
+   "observed": 118.8,
+   "median": 86.4,
+   "iterative": 97.3
+  },
+  "p3": {
+   "separation": [
+    {
+     "var": "Glucose",
+     "auc": 0.793,
+     "n": 763
+    },
+    {
+     "var": "Insulin",
+     "auc": 0.732,
+     "n": 394
+    },
+    {
+     "var": "BMI",
+     "auc": 0.687,
+     "n": 757
+    },
+    {
+     "var": "Age",
+     "auc": 0.687,
+     "n": 768
+    },
+    {
+     "var": "SkinThickness",
+     "auc": 0.663,
+     "n": 541
+    },
+    {
+     "var": "Pregnancies",
+     "auc": 0.62,
+     "n": 768
+    },
+    {
+     "var": "BloodPressure",
+     "auc": 0.608,
+     "n": 733
+    },
+    {
+     "var": "Pedigree",
+     "auc": 0.606,
+     "n": 768
+    }
+   ],
+   "ih2": [
+    {
+     "group": "Neither",
+     "rate": 11.3,
+     "n": 221
+    },
+    {
+     "group": "Age ≥ 40 only",
+     "rate": 34.4,
+     "n": 64
+    },
+    {
+     "group": "BMI ≥ 30 only",
+     "rate": 40.48,
+     "n": 331
+    },
+    {
+     "group": "Both",
+     "rate": 60.3,
+     "n": 141
+    }
+   ],
+   "ih2Additive": 63.5,
+   "pairs": [
+    {
+     "a": "BMI",
+     "b": "SkinThickness",
+     "r": 0.65
+    },
+    {
+     "a": "Glucose",
+     "b": "Insulin",
+     "r": 0.58
+    },
+    {
+     "a": "Age",
+     "b": "Pregnancies",
+     "r": 0.54
+    }
+   ]
+  },
+  "p4": {
+   "auc": [
+    {
+     "name": "Glucose only",
+     "v": 0.789
+    },
+    {
+     "name": "Logistic regression",
+     "v": 0.838
+    },
+    {
+     "name": "Decision tree",
+     "v": 0.78
+    },
+    {
+     "name": "Random forest",
+     "v": 0.839
+    }
+   ],
+   "missed": [
+    {
+     "name": "Log. reg. at 0.50",
+     "v": 54,
+     "fa": 77
+    },
+    {
+     "name": "Log. reg. at 0.43",
+     "v": 37,
+     "fa": 111
+    },
+    {
+     "name": "Forest at 0.50",
+     "v": 50,
+     "fa": 84
+    },
+    {
+     "name": "Forest at 0.44",
+     "v": 36,
+     "fa": 101
+    }
+   ],
+   "diabetic": 187,
+   "rq2": [
+    {
+     "name": "Log. reg. uncleaned",
+     "v": 0.824
+    },
+    {
+     "name": "Log. reg. cleaned",
+     "v": 0.838
+    },
+    {
+     "name": "Forest uncleaned",
+     "v": 0.826
+    },
+    {
+     "name": "Forest cleaned",
+     "v": 0.839
+    }
+   ]
+  },
+  "p5": {
+   "patients": 231,
+   "diabetic": 81,
+   "cm": {
+    "tn": 108,
+    "fp": 42,
+    "fn": 14,
+    "tp": 67
+   },
+   "roc": [
+    {
+     "name": "Logistic regression",
+     "auc": 0.837,
+     "pts": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       0.012
+      ],
+      [
+       0,
+       0.086
+      ],
+      [
+       0.007,
+       0.086
+      ],
+      [
+       0.007,
+       0.136
+      ],
+      [
+       0.013,
+       0.136
+      ],
+      [
+       0.013,
+       0.173
+      ],
+      [
+       0.027,
+       0.173
+      ],
+      [
+       0.027,
+       0.235
+      ],
+      [
+       0.033,
+       0.235
+      ],
+      [
+       0.033,
+       0.296
+      ],
+      [
+       0.047,
+       0.296
+      ],
+      [
+       0.047,
+       0.346
+      ],
+      [
+       0.073,
+       0.346
+      ],
+      [
+       0.073,
+       0.37
+      ],
+      [
+       0.08,
+       0.37
+      ],
+      [
+       0.08,
+       0.395
+      ],
+      [
+       0.087,
+       0.395
+      ],
+      [
+       0.087,
+       0.42
+      ],
+      [
+       0.1,
+       0.42
+      ],
+      [
+       0.1,
+       0.432
+      ],
+      [
+       0.113,
+       0.432
+      ],
+      [
+       0.113,
+       0.481
+      ],
+      [
+       0.127,
+       0.481
+      ],
+      [
+       0.127,
+       0.494
+      ],
+      [
+       0.14,
+       0.494
+      ],
+      [
+       0.14,
+       0.519
+      ],
+      [
+       0.147,
+       0.519
+      ],
+      [
+       0.147,
+       0.531
+      ],
+      [
+       0.153,
+       0.531
+      ],
+      [
+       0.153,
+       0.556
+      ],
+      [
+       0.16,
+       0.556
+      ],
+      [
+       0.16,
+       0.58
+      ],
+      [
+       0.167,
+       0.58
+      ],
+      [
+       0.167,
+       0.63
+      ],
+      [
+       0.173,
+       0.63
+      ],
+      [
+       0.173,
+       0.642
+      ],
+      [
+       0.193,
+       0.642
+      ],
+      [
+       0.193,
+       0.654
+      ],
+      [
+       0.2,
+       0.654
+      ],
+      [
+       0.2,
+       0.667
+      ],
+      [
+       0.213,
+       0.667
+      ],
+      [
+       0.213,
+       0.716
+      ],
+      [
+       0.22,
+       0.716
+      ],
+      [
+       0.22,
+       0.728
+      ],
+      [
+       0.253,
+       0.728
+      ],
+      [
+       0.253,
+       0.753
+      ],
+      [
+       0.26,
+       0.753
+      ],
+      [
+       0.26,
+       0.765
+      ],
+      [
+       0.267,
+       0.765
+      ],
+      [
+       0.267,
+       0.778
+      ],
+      [
+       0.287,
+       0.778
+      ],
+      [
+       0.287,
+       0.79
+      ],
+      [
+       0.293,
+       0.79
+      ],
+      [
+       0.293,
+       0.802
+      ],
+      [
+       0.313,
+       0.802
+      ],
+      [
+       0.313,
+       0.84
+      ],
+      [
+       0.327,
+       0.84
+      ],
+      [
+       0.327,
+       0.852
+      ],
+      [
+       0.333,
+       0.852
+      ],
+      [
+       0.333,
+       0.864
+      ],
+      [
+       0.347,
+       0.864
+      ],
+      [
+       0.347,
+       0.901
+      ],
+      [
+       0.367,
+       0.901
+      ],
+      [
+       0.367,
+       0.914
+      ],
+      [
+       0.373,
+       0.914
+      ],
+      [
+       0.373,
+       0.926
+      ],
+      [
+       0.38,
+       0.926
+      ],
+      [
+       0.38,
+       0.938
+      ],
+      [
+       0.433,
+       0.938
+      ],
+      [
+       0.433,
+       0.951
+      ],
+      [
+       0.467,
+       0.951
+      ],
+      [
+       0.467,
+       0.963
+      ],
+      [
+       0.487,
+       0.963
+      ],
+      [
+       0.487,
+       0.975
+      ],
+      [
+       0.507,
+       0.975
+      ],
+      [
+       0.507,
+       0.988
+      ],
+      [
+       0.84,
+       0.988
+      ],
+      [
+       0.84,
+       1
+      ],
+      [
+       1,
+       1
+      ]
+     ]
+    },
+    {
+     "name": "Decision tree",
+     "auc": 0.792,
+     "pts": [
+      [
+       0,
+       0
+      ],
+      [
+       0.033,
+       0.284
+      ],
+      [
+       0.12,
+       0.444
+      ],
+      [
+       0.147,
+       0.481
+      ],
+      [
+       0.28,
+       0.79
+      ],
+      [
+       0.347,
+       0.827
+      ],
+      [
+       0.907,
+       1
+      ],
+      [
+       1,
+       1
+      ]
+     ]
+    },
+    {
+     "name": "Random forest",
+     "auc": 0.837,
+     "pts": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       0.012
+      ],
+      [
+       0,
+       0.086
+      ],
+      [
+       0.007,
+       0.086
+      ],
+      [
+       0.007,
+       0.136
+      ],
+      [
+       0.013,
+       0.136
+      ],
+      [
+       0.013,
+       0.16
+      ],
+      [
+       0.02,
+       0.16
+      ],
+      [
+       0.02,
+       0.235
+      ],
+      [
+       0.027,
+       0.235
+      ],
+      [
+       0.027,
+       0.247
+      ],
+      [
+       0.04,
+       0.247
+      ],
+      [
+       0.04,
+       0.284
+      ],
+      [
+       0.053,
+       0.284
+      ],
+      [
+       0.053,
+       0.321
+      ],
+      [
+       0.06,
+       0.321
+      ],
+      [
+       0.06,
+       0.346
+      ],
+      [
+       0.073,
+       0.346
+      ],
+      [
+       0.073,
+       0.383
+      ],
+      [
+       0.08,
+       0.383
+      ],
+      [
+       0.08,
+       0.42
+      ],
+      [
+       0.087,
+       0.42
+      ],
+      [
+       0.087,
+       0.432
+      ],
+      [
+       0.093,
+       0.432
+      ],
+      [
+       0.093,
+       0.444
+      ],
+      [
+       0.113,
+       0.444
+      ],
+      [
+       0.113,
+       0.457
+      ],
+      [
+       0.133,
+       0.457
+      ],
+      [
+       0.133,
+       0.494
+      ],
+      [
+       0.14,
+       0.494
+      ],
+      [
+       0.14,
+       0.506
+      ],
+      [
+       0.147,
+       0.506
+      ],
+      [
+       0.147,
+       0.543
+      ],
+      [
+       0.153,
+       0.543
+      ],
+      [
+       0.153,
+       0.58
+      ],
+      [
+       0.16,
+       0.58
+      ],
+      [
+       0.16,
+       0.593
+      ],
+      [
+       0.167,
+       0.593
+      ],
+      [
+       0.167,
+       0.605
+      ],
+      [
+       0.173,
+       0.605
+      ],
+      [
+       0.173,
+       0.642
+      ],
+      [
+       0.18,
+       0.642
+      ],
+      [
+       0.18,
+       0.654
+      ],
+      [
+       0.193,
+       0.654
+      ],
+      [
+       0.193,
+       0.667
+      ],
+      [
+       0.2,
+       0.667
+      ],
+      [
+       0.2,
+       0.691
+      ],
+      [
+       0.207,
+       0.691
+      ],
+      [
+       0.207,
+       0.704
+      ],
+      [
+       0.213,
+       0.704
+      ],
+      [
+       0.213,
+       0.716
+      ],
+      [
+       0.227,
+       0.716
+      ],
+      [
+       0.227,
+       0.728
+      ],
+      [
+       0.253,
+       0.728
+      ],
+      [
+       0.253,
+       0.741
+      ],
+      [
+       0.26,
+       0.741
+      ],
+      [
+       0.26,
+       0.79
+      ],
+      [
+       0.28,
+       0.79
+      ],
+      [
+       0.28,
+       0.827
+      ],
+      [
+       0.287,
+       0.827
+      ],
+      [
+       0.287,
+       0.84
+      ],
+      [
+       0.3,
+       0.84
+      ],
+      [
+       0.3,
+       0.864
+      ],
+      [
+       0.327,
+       0.864
+      ],
+      [
+       0.327,
+       0.889
+      ],
+      [
+       0.34,
+       0.889
+      ],
+      [
+       0.34,
+       0.901
+      ],
+      [
+       0.353,
+       0.901
+      ],
+      [
+       0.353,
+       0.914
+      ],
+      [
+       0.373,
+       0.914
+      ],
+      [
+       0.373,
+       0.926
+      ],
+      [
+       0.473,
+       0.926
+      ],
+      [
+       0.473,
+       0.951
+      ],
+      [
+       0.507,
+       0.951
+      ],
+      [
+       0.507,
+       0.963
+      ],
+      [
+       0.567,
+       0.963
+      ],
+      [
+       0.567,
+       0.975
+      ],
+      [
+       0.593,
+       0.975
+      ],
+      [
+       0.593,
+       0.988
+      ],
+      [
+       0.753,
+       0.988
+      ],
+      [
+       0.753,
+       1
+      ],
+      [
+       1,
+       1
+      ]
+     ]
+    }
+   ],
+   "importance": [
+    {
+     "var": "Glucose",
+     "v": 0.333
+    },
+    {
+     "var": "BMI",
+     "v": 0.178
+    },
+    {
+     "var": "Age",
+     "v": 0.125
+    },
+    {
+     "var": "Insulin",
+     "v": 0.109
+    },
+    {
+     "var": "Pedigree",
+     "v": 0.082
+    },
+    {
+     "var": "Pregnancies",
+     "v": 0.069
+    },
+    {
+     "var": "SkinThickness",
+     "v": 0.056
+    },
+    {
+     "var": "BloodPressure",
+     "v": 0.047
+    }
+   ],
+   "missed": [
+    {
+     "name": "Glucose only",
+     "v": 28,
+     "fa": 41
+    },
+    {
+     "name": "Logistic regression",
+     "v": 18,
+     "fa": 43
+    },
+    {
+     "name": "Decision tree",
+     "v": 17,
+     "fa": 42
+    },
+    {
+     "name": "Random forest",
+     "v": 14,
+     "fa": 42
+    }
+   ],
+   "rq2": [
+    {
+     "name": "Forest uncleaned",
+     "v": 0.843
+    },
+    {
+     "name": "Forest cleaned",
+     "v": 0.837
+    },
+    {
+     "name": "Log. reg. uncleaned",
+     "v": 0.837
+    },
+    {
+     "name": "Log. reg. cleaned",
+     "v": 0.837
+    }
+   ]
+  }
+ },
+ "log": [
+  {
+   "id": "m1",
+   "type": "mistake",
+   "phase": 2,
+   "date": "2026-11-24",
+   "title": "write_csv not found in 02_clean.R",
+   "detail": "The cleaning script loaded dplyr but not readr, where write_csv lives.",
+   "solution": "Load every package a script uses at its top. (R version, now archived.)"
+  },
+  {
+   "id": "m2",
+   "type": "mistake",
+   "phase": 2,
+   "date": "2026-11-24",
+   "title": "Jupyter could not be found when registering the R kernel",
+   "detail": "Jupyter lives inside Anaconda on drive E:, which is not on the system PATH.",
+   "solution": "Run Jupyter through Anaconda. The project's Open in Jupyter.bat now does this."
+  },
+  {
+   "id": "m3",
+   "type": "mistake",
+   "phase": 2,
+   "date": "2026-11-26",
+   "title": "The plot step would have failed: ggplot2 was not installed",
+   "detail": "The cleaning ran, but the first chart needed a package that was missing.",
+   "solution": "Installed the packages and ran the whole notebook end to end before using it."
+  },
+  {
+   "id": "m4",
+   "type": "mistake",
+   "phase": 1,
+   "date": "2026-11-26",
+   "title": "Proposal cited sources with no reference list",
+   "detail": "Section 7 also pointed to a Section 9.2 that did not exist.",
+   "solution": "Added a full reference list and fixed the cross-reference before resubmitting."
+  },
+  {
+   "id": "m5",
+   "type": "mistake",
+   "phase": 2,
+   "date": "2026-12-01",
+   "title": "Iterative imputation produced a negative Insulin value (−19.5)",
+   "detail": "The imputer estimates gaps with regression, which can go below any real reading.",
+   "solution": "Set min_value to each column's smallest observed value, and check the range of every imputed column."
+  },
+  {
+   "id": "c1",
+   "type": "challenge",
+   "phase": 2,
+   "date": "2026-12-01",
+   "title": "Half of Insulin is missing",
+   "detail": "Disguised zeros: Insulin 374 rows (48.7%), SkinThickness 227 (29.6%). Imputation has to fill a lot of gaps."
+  },
+  {
+   "id": "c2",
+   "type": "challenge",
+   "phase": 2,
+   "date": "2026-12-01",
+   "title": "Class imbalance (65% / 35%)",
+   "detail": "Always predicting “no diabetes” scores 65% accuracy, so accuracy is misleading. Use recall, F1 and ROC-AUC with class weights."
+  },
+  {
+   "id": "c3",
+   "type": "challenge",
+   "phase": 4,
+   "date": "2026-12-01",
+   "title": "Small dataset (768 patients)",
+   "detail": "Models can overfit. 5-fold cross-validation and one untouched test set guard against it."
+  },
+  {
+   "id": "c4",
+   "type": "challenge",
+   "phase": 5,
+   "date": "2026-12-01",
+   "title": "Limited generalisability",
+   "detail": "Only female patients of Pima heritage, so results may not transfer to Cameroonian patients."
+  },
+  {
+   "id": "c5",
+   "type": "challenge",
+   "phase": 1,
+   "date": "2026-11-19",
+   "title": "Earlier topics were not accepted",
+   "detail": "Mobile-money fraud was taken and e-commerce was not allowed, which cost time before this topic."
+  },
+  {
+   "id": "c6",
+   "type": "challenge",
+   "phase": 2,
+   "date": "2026-11-26",
+   "title": "Switched from R to Python mid-way",
+   "detail": "Moved to Python so the project runs in the same Jupyter environment as the class labs."
+  },
+  {
+   "id": "s1",
+   "type": "strength",
+   "phase": 1,
+   "date": "2026-12-01",
+   "title": "Approved plan built on the DALC",
+   "detail": "Every phase has activities, tools and a checkpoint question."
+  },
+  {
+   "id": "s2",
+   "type": "strength",
+   "phase": 1,
+   "date": "2026-11-26",
+   "title": "Criteria fixed before modelling",
+   "detail": "Success and failure were defined in Discovery, so results can be judged objectively."
+  },
+  {
+   "id": "s3",
+   "type": "strength",
+   "phase": 2,
+   "date": "2026-12-01",
+   "title": "Reproducible sandbox",
+   "detail": "Raw data is never modified, and each notebook regenerates its outputs from it."
+  },
+  {
+   "id": "s4",
+   "type": "strength",
+   "phase": 2,
+   "date": "2026-12-01",
+   "title": "Data problems measured early",
+   "detail": "Disguised zeros and class imbalance were found and counted in Phase 2, before any modelling."
+  },
+  {
+   "id": "s5",
+   "type": "strength",
+   "phase": 0,
+   "date": "2026-12-01",
+   "title": "Familiar tools",
+   "detail": "Jupyter and pandas are the same tools used in the course labs."
+  },
+  {
+   "id": "o1",
+   "type": "opportunity",
+   "phase": 6,
+   "date": "2026-12-01",
+   "title": "Pilot in a Cameroonian clinic",
+   "detail": "Use the model as a screening aid that flags patients for a confirmatory blood test."
+  },
+  {
+   "id": "o2",
+   "type": "opportunity",
+   "phase": 6,
+   "date": "2026-12-01",
+   "title": "Local data",
+   "detail": "Validate or retrain the model on Cameroonian patient records."
+  },
+  {
+   "id": "o3",
+   "type": "opportunity",
+   "phase": 5,
+   "date": "2026-12-01",
+   "title": "Tune the decision threshold",
+   "detail": "Lowering the threshold can raise recall; later work could also try gradient boosting."
+  },
+  {
+   "id": "o4",
+   "type": "opportunity",
+   "phase": 6,
+   "date": "2026-12-01",
+   "title": "Simple risk form for nurses",
+   "detail": "Wrap the final model in a small form that takes the eight measurements and returns a risk level."
+  },
+  {
+   "id": "o5",
+   "type": "opportunity",
+   "phase": 0,
+   "date": "2026-12-01",
+   "title": "Portfolio project",
+   "detail": "A complete, documented analytics project for internship and job applications."
+  },
+  {
+   "id": "m6",
+   "type": "mistake",
+   "phase": 3,
+   "date": "2026-12-07",
+   "title": "IH2 bar labels crashed with a KeyError",
+   "detail": "seaborn 0.13 names its bar groups _container0, _container1, not by age group, so looking a label up by name failed.",
+   "solution": "Pair the bar groups with the age groups in the order they were drawn (zip with the hue order)."
+  },
+  {
+   "id": "c7",
+   "type": "challenge",
+   "phase": 3,
+   "date": "2026-12-07",
+   "title": "Insulin's signal rests on half the patients",
+   "detail": "Only 394 of 768 patients have a real Insulin reading, so its strong separation (AUC 0.73) is less certain than Glucose's (763 patients)."
+  },
+  {
+   "id": "c8",
+   "type": "challenge",
+   "phase": 3,
+   "date": "2026-12-07",
+   "title": "Small subgroup in the IH2 table",
+   "detail": "Only 64 patients are 40 or older with a BMI under 30, so that group's 34% diabetes rate is rough."
+  },
+  {
+   "id": "s6",
+   "type": "strength",
+   "phase": 3,
+   "date": "2026-12-07",
+   "title": "The data makes medical sense",
+   "detail": "The strongest correlations (BMI–SkinThickness 0.65, Glucose–Insulin 0.58, Age–Pregnancies 0.54) are clinically expected, and none is redundant, so all 8 variables stay."
+  },
+  {
+   "id": "o6",
+   "type": "opportunity",
+   "phase": 4,
+   "date": "2026-12-07",
+   "title": "A glucose-only baseline",
+   "detail": "Glucose alone reaches AUC 0.79, so comparing the models against a glucose-only model shows what the other seven variables really add."
+  },
+  {
+   "id": "m7",
+   "type": "mistake",
+   "phase": 4,
+   "date": "2026-12-12",
+   "title": "The first tuning run took over four minutes",
+   "detail": "The random-forest grid tried 36 combinations, five folds each, one after another.",
+   "solution": "Cut the grid to the settings that matter and ran the folds in parallel. The whole notebook now takes about 80 seconds."
+  },
+  {
+   "id": "c9",
+   "type": "challenge",
+   "phase": 4,
+   "date": "2026-12-12",
+   "title": "Random forest and logistic regression are tied",
+   "detail": "ROC-AUC 0.839 vs 0.838, while each score moves by 0.03 to 0.05 between folds. IH3 may have to be rejected, which is still a valid finding."
+  },
+  {
+   "id": "c10",
+   "type": "challenge",
+   "phase": 4,
+   "date": "2026-12-12",
+   "title": "Recall sits close to the 0.70 target",
+   "detail": "At the default threshold of 0.50, recall is 0.71 to 0.73. A lower threshold, fixed on training data, raises it to about 0.80."
+  },
+  {
+   "id": "s7",
+   "type": "strength",
+   "phase": 4,
+   "date": "2026-12-12",
+   "title": "The test set stayed unseen until Phase 5",
+   "detail": "Imputation, settings and thresholds were all chosen on the training set, so Phase 5 is a fair final exam."
+  },
+  {
+   "id": "s8",
+   "type": "strength",
+   "phase": 4,
+   "date": "2026-12-12",
+   "title": "The decision tree makes clinical sense",
+   "detail": "It asks about glucose first, then age and BMI, and found a BMI cut-off of 29.95 without being told about 30."
+  },
+  {
+   "id": "s9",
+   "type": "strength",
+   "phase": 5,
+   "date": "2026-12-13",
+   "title": "Both success targets met on unseen patients",
+   "detail": "Random forest: recall 0.83 (target 0.70) and ROC-AUC 0.84 (target 0.80). Test scores match the training scores, so the model did not overfit."
+  },
+  {
+   "id": "s10",
+   "type": "strength",
+   "phase": 5,
+   "date": "2026-12-13",
+   "title": "Accept/reject rules written before the test",
+   "detail": "The rule for each hypothesis was fixed before any test score was calculated, so the results could not influence it."
+  },
+  {
+   "id": "c11",
+   "type": "challenge",
+   "phase": 5,
+   "date": "2026-12-13",
+   "title": "Cleaning did not help on the test set",
+   "detail": "Cross-validation showed a gain of about 0.01, but on the test set the change is -0.005 for random forest and 0 for logistic regression. Answer to RQ2: little or no effect."
+  },
+  {
+   "id": "c12",
+   "type": "challenge",
+   "phase": 5,
+   "date": "2026-12-13",
+   "title": "Younger patients with mildly raised glucose are missed",
+   "detail": "The 14 missed patients have a median age of 27.5 and glucose of 120, against 38 and 146.5 for those caught."
+  },
+  {
+   "id": "c13",
+   "type": "challenge",
+   "phase": 5,
+   "date": "2026-12-13",
+   "title": "Four alarms in ten are wrong",
+   "detail": "Precision is 0.61: 42 of the 109 flagged patients are healthy. The model can suggest a confirmatory test, never a diagnosis."
+  },
+  {
+   "id": "o7",
+   "type": "opportunity",
+   "phase": 6,
+   "date": "2026-12-13",
+   "title": "Logistic regression is a simpler option for clinics",
+   "detail": "It ties with random forest on ROC-AUC, and each prediction can be explained from its coefficients."
+  }
+ ],
+ "folder": [
+  {
+   "path": "Open in Jupyter.bat",
+   "what": "Double-click to open Jupyter with this project as its home"
+  },
+  {
+   "path": "project-tracker.html",
+   "what": "This tracker (a backup copy; tick tasks on the live page)"
+  },
+  {
+   "path": "data/raw/",
+   "what": "diabetes.csv, the original dataset. Never edit it."
+  },
+  {
+   "path": "data/processed/",
+   "what": "diabetes_recoded.csv (gaps as NaN) and diabetes_clean.csv (median-filled)"
+  },
+  {
+   "path": "notebooks/",
+   "what": "One Jupyter notebook per DALC phase, numbered 01–04"
+  },
+  {
+   "path": "outputs/figures/",
+   "what": "Charts the notebooks save, for the report and slides"
+  },
+  {
+   "path": "outputs/tables/",
+   "what": "Result tables (metrics, comparisons) saved as CSV"
+  },
+  {
+   "path": "outputs/models/",
+   "what": "The trained models and the fixed thresholds, for notebook 04"
+  },
+  {
+   "path": "screenshots/",
+   "what": "Screenshots of notebook outputs for the report"
+  },
+  {
+   "path": "reports/proposal/",
+   "what": "The approved DALC proposal; earlier versions in drafts/"
+  },
+  {
+   "path": "reports/final/",
+   "what": "Final report and exported notebooks"
+  },
+  {
+   "path": "presentations/",
+   "what": "Sponsor and analyst presentations (Phase 6)"
+  },
+  {
+   "path": "docs/WORKING_GUIDE.md",
+   "what": "How to run everything, key facts, troubleshooting"
+  },
+  {
+   "path": "archive/r-version/",
+   "what": "The early R scripts and chart, kept for reference"
+  }
+ ]
+}</script><script id="tracker-app">
+(function () {
+  "use strict";
+
+  var HEAD_BITS = '<title>Diabetes Risk Project Tracker</title>' +
+    '<meta name="claude:search" content="A checklist tracker for a diabetes-risk prediction data analytics project, organised by the six phases of the Data Analytics Lifecycle. Tick tasks and save, compare results with target metrics, see findings charts, and keep a log of mistakes, challenges, strengths and opportunities. A clinical dashboard look with light and dark themes, like a lab notebook or project board.">' +
+    '<meta name="claude:viewport-fit-sides" content="cover">' +
+    '<link rel="preconnect" href="https://fonts.googleapis.com">' +
+    '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' +
+    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">';
+  var STASH_KEY = "dalc-tracker-pending";
+  var TYPES = {
+    mistake: { label: "Mistake", cls: "crit" },
+    challenge: { label: "Challenge", cls: "warn" },
+    strength: { label: "Strength", cls: "good" },
+    opportunity: { label: "Opportunity", cls: "accent" }
+  };
+  var HYP_STATUS = {
+    untested: { label: "Untested", cls: "" },
+    supported: { label: "Supported", cls: "good" },
+    partly: { label: "Partly supported", cls: "warn" },
+    rejected: { label: "Rejected", cls: "crit" }
+  };
+
+  var styleText = document.getElementById("tracker-style").textContent;
+  var appText = document.getElementById("tracker-app").textContent;
+  var saved = JSON.parse(document.getElementById("tracker-state").textContent);
+  var app = document.getElementById("app");
+
+  var ops = new Map();
+  var mode = "connecting";
+  var api = null;
+  var saving = false;
+  var logFilter = "all";
+  var noticeText = "";
+  var addType = "mistake";
+  var openPhases = null;
+
+  function esc(v) {
+    return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function today() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function fmtDate(iso) {
+    if (!iso) return "";
+    var p = iso.split("-");
+    var m = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][Number(p[1]) - 1];
+    return Number(p[2]) + " " + m;
+  }
+  function findTask(s, id) {
+    for (var i = 0; i < s.phases.length; i++) {
+      for (var j = 0; j < s.phases[i].tasks.length; j++) if (s.phases[i].tasks[j].id === id) return s.phases[i].tasks[j];
+    }
+    return null;
+  }
+  function opKey(op) { return op.k + ":" + (op.id || (op.entry && op.entry.id)); }
+  function applyOp(s, op) {
+    if (op.k === "task") {
+      var t = findTask(s, op.id);
+      if (t) { t.done = op.done; t.doneOn = op.done ? op.doneOn : null; }
+    } else if (op.k === "log-add") {
+      if (!s.log.some(function (e) { return e.id === op.entry.id; })) s.log.push(op.entry);
+    } else if (op.k === "log-del") {
+      s.log = s.log.filter(function (e) { return e.id !== op.id; });
+    } else if (op.k === "hyp") {
+      var h = s.hypotheses.find(function (x) { return x.id === op.id; });
+      if (h) { h.status = op.status; h.evidence = op.evidence; }
+    }
+  }
+  function reflected(s, op) {
+    if (op.k === "task") { var t = findTask(s, op.id); return !t || t.done === op.done; }
+    if (op.k === "log-add") return s.log.some(function (e) { return e.id === op.entry.id; });
+    if (op.k === "log-del") return !s.log.some(function (e) { return e.id === op.id; });
+    if (op.k === "hyp") {
+      var h = s.hypotheses.find(function (x) { return x.id === op.id; });
+      return !h || (h.status === op.status && h.evidence === op.evidence);
+    }
+    return true;
+  }
+  function working() {
+    var s = clone(saved);
+    ops.forEach(function (op) { applyOp(s, op); });
+    return s;
+  }
+  function setOp(op) {
+    var key = opKey(op);
+    if (op.k === "log-del" && ops.has("log-add:" + op.id)) { ops.delete("log-add:" + op.id); render(); return; }
+    ops.delete(key);
+    if (op.k !== "log-add" && reflected(saved, op)) { render(); return; }
+    ops.set(key, op);
+    render();
+  }
+
+  function stats(s) {
+    var done = 0, total = 0;
+    s.phases.forEach(function (p) { p.tasks.forEach(function (t) { total++; if (t.done) done++; }); });
+    return { done: done, total: total, pct: total ? Math.round((done / total) * 100) : 0 };
+  }
+  function phaseStatus(s, p) {
+    var d = p.tasks.filter(function (t) { return t.done; }).length;
+    if (d === p.tasks.length) return "done";
+    var cur = s.phases.find(function (q) { return q.tasks.some(function (t) { return !t.done; }); });
+    return cur && cur.id === p.id ? "active" : (d > 0 ? "active" : "todo");
+  }
+  function nextTask(s) {
+    for (var i = 0; i < s.phases.length; i++) {
+      var t = s.phases[i].tasks.find(function (x) { return !x.done; });
+      if (t) return { phase: s.phases[i], task: t };
+    }
+    return null;
+  }
+
+  /* ---------- charts (inline SVG, colours from tokens) ---------- */
+  function polar(cx, cy, r, deg) { var a = (deg - 90) * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }
+  function arc(cx, cy, r, a0, a1) {
+    var p0 = polar(cx, cy, r, a0), p1 = polar(cx, cy, r, a1);
+    return "M" + p0[0].toFixed(2) + " " + p0[1].toFixed(2) + " A" + r + " " + r + " 0 " + (a1 - a0 > 180 ? 1 : 0) + " 1 " + p1[0].toFixed(2) + " " + p1[1].toFixed(2);
+  }
+  function ringSvg(s) {
+    var st = stats(s), cx = 125, cy = 125, r = 86, out = "";
+    s.phases.forEach(function (p, i) {
+      var a0 = i * 60 + 2, a1 = (i + 1) * 60 - 2;
+      var d = p.tasks.filter(function (t) { return t.done; }).length, f = d / p.tasks.length;
+      var tip = esc("Phase " + p.num + " · " + p.name + ": " + d + " of " + p.tasks.length + " tasks done");
+      out += '<path d="' + arc(cx, cy, r, a0, a1) + '" stroke="var(--line)" stroke-width="20" fill="none" stroke-linecap="butt" data-tip="' + tip + '" tabindex="0"/>';
+      if (f > 0) out += '<path d="' + arc(cx, cy, r, a0, a0 + (a1 - a0) * f) + '" stroke="' + (f === 1 ? "var(--good-mark)" : "var(--accent)") + '" stroke-width="20" fill="none" data-tip="' + tip + '"/>';
+      var lp = polar(cx, cy, r + 25, (a0 + a1) / 2);
+      out += '<text x="' + lp[0].toFixed(1) + '" y="' + (lp[1] + 4).toFixed(1) + '" text-anchor="middle" class="ink" style="font-family:var(--mono);font-size:12px">' + p.num + '</text>';
+    });
+    out += '<text x="' + cx + '" y="' + (cy + 4) + '" text-anchor="middle" class="strong" style="font-family:var(--display);font-size:38px">' + st.pct + '%</text>';
+    out += '<text x="' + cx + '" y="' + (cy + 26) + '" text-anchor="middle">' + st.done + " of " + st.total + ' tasks</text>';
+    return '<svg viewBox="0 0 250 250" role="img" aria-label="DALC progress: ' + st.pct + ' percent of tasks done">' + out + '</svg>';
+  }
+
+  function hbars(rows, opt) {
+    var W = 420, lab = opt.labelW || 120, right = opt.rightPad || 96, rowH = 30, top = 8, plotW = W - lab - right;
+    var H = top + rows.length * rowH + 24, max = opt.max, out = "";
+    opt.ticks.forEach(function (t) {
+      var x = lab + (t / max) * plotW;
+      out += '<line class="gridline" x1="' + x + '" x2="' + x + '" y1="' + top + '" y2="' + (H - 20) + '"/>';
+      out += '<text x="' + x + '" y="' + (H - 4) + '" text-anchor="middle">' + esc(opt.tickFmt(t)) + '</text>';
+    });
+    out += '<line class="axisline" x1="' + lab + '" x2="' + lab + '" y1="' + top + '" y2="' + (H - 20) + '"/>';
+    rows.forEach(function (rw, i) {
+      var y = top + i * rowH + 7, w = Math.max(0, (rw.value / max) * plotW);
+      out += '<text x="' + (lab - 8) + '" y="' + (y + 12) + '" text-anchor="end" class="ink">' + esc(rw.label) + '</text>';
+      out += '<rect x="' + lab + '" y="' + y + '" width="' + w.toFixed(1) + '" height="16" rx="4" fill="' + rw.color + '" data-tip="' + esc(rw.tip) + '" tabindex="0"/>';
+      out += '<text x="' + (lab + w + 6).toFixed(1) + '" y="' + (y + 12) + '" class="ink">' + esc(rw.text) + '</text>';
+    });
+    return '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(opt.aria) + '">' + out + '</svg>';
+  }
+
+  function zerosSvg(f) {
+    return hbars(f.zeros.map(function (z) {
+      var pct = (z.n / f.rows) * 100;
+      return { label: z.var, value: pct, color: "var(--s1)", text: z.n + " (" + pct.toFixed(1) + "%)", tip: z.var + ": " + z.n + " of " + f.rows + " rows are 0" };
+    }), { max: 50, ticks: [0, 10, 20, 30, 40, 50], tickFmt: function (t) { return t + "%"; }, aria: "Share of rows with a disguised zero, per variable" });
+  }
+  function insulinSvg(f) {
+    var d = f.insulinStd;
+    return hbars([
+      { label: "Observed only", value: d.observed, color: "var(--s1)", text: d.observed.toFixed(1), tip: "Real Insulin readings only: std " + d.observed },
+      { label: "Median imputed", value: d.median, color: "var(--s2)", text: d.median.toFixed(1), tip: "After median imputation: std " + d.median },
+      { label: "Iterative imputed", value: d.iterative, color: "var(--s3)", text: d.iterative.toFixed(1), tip: "After iterative imputation: std " + d.iterative }
+    ], { max: 140, ticks: [0, 35, 70, 105, 140], tickFmt: function (t) { return String(t); }, labelW: 124, rightPad: 50, aria: "Insulin standard deviation by imputation method" });
+  }
+  function classSvg(f) {
+    var W = 420, x0 = 0, total = f.classes.no + f.classes.yes, gap = 2;
+    var wNo = (f.classes.no / total) * W - gap / 2, wYes = W - wNo - gap;
+    var pNo = (f.classes.no / total * 100).toFixed(1), pYes = (f.classes.yes / total * 100).toFixed(1);
+    return '<svg viewBox="0 0 420 40" role="img" aria-label="Class balance: ' + f.classes.no + ' without diabetes, ' + f.classes.yes + ' with diabetes">' +
+      '<rect x="' + x0 + '" y="4" width="' + wNo.toFixed(1) + '" height="32" rx="4" fill="var(--s1)" data-tip="No diabetes: ' + f.classes.no + ' patients (' + pNo + '%)" tabindex="0"/>' +
+      '<rect x="' + (wNo + gap).toFixed(1) + '" y="4" width="' + wYes.toFixed(1) + '" height="32" rx="4" fill="var(--s2)" data-tip="Diabetes: ' + f.classes.yes + ' patients (' + pYes + '%)" tabindex="0"/>' +
+      '<text x="10" y="25" class="on-fill">' + pNo + '%</text>' +
+      '<text x="' + (wNo + gap + 10).toFixed(1) + '" y="25" class="on-fill">' + pYes + '%</text></svg>';
+  }
+
+  function separationSvg(p3) {
+    return hbars(p3.separation.map(function (v) {
+      return { label: v.var, value: v.auc, color: v.var === "Glucose" ? "var(--s2)" : "var(--s1)", text: v.auc.toFixed(2), tip: v.var + " alone: AUC " + v.auc.toFixed(3) + " (" + v.n + " patients measured)" };
+    }), { max: 1, ticks: [0, 0.25, 0.5, 0.75, 1], tickFmt: function (t) { return String(t); }, labelW: 112, rightPad: 44, aria: "ROC-AUC of each variable on its own" });
+  }
+  function ih2Svg(p3) {
+    return hbars(p3.ih2.map(function (g) {
+      return { label: g.group, value: g.rate, color: g.group === "Both" ? "var(--s2)" : "var(--s1)", text: Math.round(g.rate) + "% · n=" + g.n, tip: g.group + ": " + g.rate + "% have diabetes (" + g.n + " patients)" };
+    }), { max: 80, ticks: [0, 20, 40, 60, 80], tickFmt: function (t) { return t + "%"; }, labelW: 104, rightPad: 92, aria: "Diabetes rate by BMI and age group" });
+  }
+  function pairsSvg(p3) {
+    return hbars(p3.pairs.map(function (q) {
+      return { label: q.a + " – " + q.b, value: q.r, color: "var(--s3)", text: "r = " + q.r.toFixed(2), tip: q.a + " and " + q.b + ": r = " + q.r.toFixed(2) + " (redundant only at 0.8 or more)" };
+    }), { max: 1, ticks: [0, 0.2, 0.4, 0.6, 0.8, 1], tickFmt: function (t) { return String(t); }, labelW: 150, rightPad: 64, aria: "Strongest correlations between variables" });
+  }
+
+  function p4AucSvg(q) {
+    return hbars(q.auc.map(function (m) { return { label: m.name, value: m.v, color: m.name === "Glucose only" ? "var(--axis)" : "var(--s1)", text: m.v.toFixed(2), tip: m.name + ": cross-validated AUC " + m.v.toFixed(3) }; }),
+      { max: 1, ticks: [0, 0.2, 0.4, 0.6, 0.8, 1], tickFmt: function (t) { return String(t); }, labelW: 140, rightPad: 44, aria: "Cross-validated ROC-AUC per model" });
+  }
+  function p4MissedSvg(q) {
+    return hbars(q.missed.map(function (m, i) { return { label: m.name, value: m.v, color: i % 2 ? "var(--s2)" : "var(--s1)", text: m.v + " missed", tip: m.name + ": " + m.v + " of " + q.diabetic + " diabetic patients missed, " + m.fa + " false alarms" }; }),
+      { max: 60, ticks: [0, 20, 40, 60], tickFmt: function (t) { return String(t); }, labelW: 130, rightPad: 76, aria: "Diabetic patients missed at each threshold" });
+  }
+  function p4CleanSvg(q) {
+    return hbars(q.rq2.map(function (m, i) { return { label: m.name, value: m.v, color: i % 2 ? "var(--s2)" : "var(--s1)", text: m.v.toFixed(3), tip: m.name + ": ROC-AUC " + m.v.toFixed(3) }; }),
+      { max: 1, ticks: [0, 0.2, 0.4, 0.6, 0.8, 1], tickFmt: function (t) { return String(t); }, labelW: 146, rightPad: 50, aria: "ROC-AUC with cleaned and uncleaned data" });
+  }
+
+  function bulletSvg(models, metric, target, fail) {
+    var W = 460, lab = 178, right = 70, rowH = 34, top = 22, plotW = W - lab - right, H = top + models.length * rowH + 22, out = "";
+    function X(v) { return lab + v * plotW; }
+    if (fail != null) out += '<rect x="' + X(0) + '" y="' + top + '" width="' + (X(fail) - X(0)) + '" height="' + (H - top - 20) + '" fill="var(--crit-soft)"/>';
+    [0, 0.2, 0.4, 0.6, 0.8, 1].forEach(function (t) {
+      out += '<line class="gridline" x1="' + X(t) + '" x2="' + X(t) + '" y1="' + top + '" y2="' + (H - 20) + '"/>';
+      out += '<text x="' + X(t) + '" y="' + (H - 4) + '" text-anchor="middle">' + t.toFixed(1) + '</text>';
+    });
+    models.forEach(function (m, i) {
+      var y = top + i * rowH + 9, v = m[metric];
+      out += '<text x="' + (lab - 8) + '" y="' + (y + 12) + '" text-anchor="end" class="' + (m.baseline ? "" : "ink") + '">' + esc(m.name) + '</text>';
+      if (v == null) {
+        out += '<rect x="' + X(0) + '" y="' + y + '" width="' + plotW + '" height="16" rx="4" fill="none" stroke="var(--axis)" stroke-dasharray="4 4" data-tip="' + esc(m.name) + ': result pending (Phase 5)" tabindex="0"/>';
+        out += '<text x="' + (X(0) + 8) + '" y="' + (y + 12) + '">pending · Phase 5</text>';
+      } else {
+        var pass = v >= target, w = Math.max(2, v * plotW);
+        var col = m.baseline ? "var(--axis)" : (pass ? "var(--good-mark)" : "var(--accent)");
+        out += '<rect x="' + X(0) + '" y="' + y + '" width="' + w.toFixed(1) + '" height="16" rx="4" fill="' + col + '" data-tip="' + esc(m.name + ": " + v.toFixed(2) + (pass ? " (meets target)" : " (below target)")) + '" tabindex="0"/>';
+        out += '<text x="' + (X(0) + w + 6).toFixed(1) + '" y="' + (y + 12) + '" class="ink">' + v.toFixed(2) + '</text>';
+      }
+    });
+    out += '<line x1="' + X(target) + '" x2="' + X(target) + '" y1="' + (top - 6) + '" y2="' + (H - 20) + '" stroke="var(--ink)" stroke-width="2"/>';
+    out += '<text x="' + X(target) + '" y="' + (top - 10) + '" text-anchor="middle" class="strong">target ' + target.toFixed(2) + '</text>';
+    return '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(metric) + ' per model against the target">' + out + '</svg>';
+  }
+
+  function rocSvg() {
+    var L = 46, T = 14, S = 236, out = "", pts = [];
+    function X(v) { return L + v * S; }
+    function Y(v) { return T + (1 - v) * S; }
+    [0, 0.25, 0.5, 0.75, 1].forEach(function (t) {
+      out += '<line class="gridline" x1="' + X(t) + '" x2="' + X(t) + '" y1="' + T + '" y2="' + (T + S) + '"/>';
+      out += '<line class="gridline" x1="' + L + '" x2="' + (L + S) + '" y1="' + Y(t) + '" y2="' + Y(t) + '"/>';
+      out += '<text x="' + X(t) + '" y="' + (T + S + 16) + '" text-anchor="middle">' + t + '</text>';
+      out += '<text x="' + (L - 6) + '" y="' + (Y(t) + 4) + '" text-anchor="end">' + t + '</text>';
+    });
+    for (var i = 0; i <= 50; i++) { var fx = i / 50; pts.push([X(fx), Y(Math.pow(fx, 0.25))]); }
+    var line = pts.map(function (p, k) { return (k ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(" ");
+    out += '<path d="' + line + " L" + X(1) + " " + Y(0) + " L" + X(0) + " " + Y(0) + ' Z" fill="var(--accent-soft)"/>';
+    out += '<line x1="' + X(0) + '" y1="' + Y(0) + '" x2="' + X(1) + '" y2="' + Y(1) + '" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 5"/>';
+    out += '<path d="' + line + '" fill="none" stroke="var(--accent)" stroke-width="2"/>';
+    out += '<text x="' + X(0.3) + '" y="' + Y(0.93) + '" class="strong">Target: AUC 0.80</text>';
+    out += '<text x="' + X(0.52) + '" y="' + Y(0.4) + '" class="ink">Random guess: AUC 0.50</text>';
+    out += '<text x="' + (L + S / 2) + '" y="' + (T + S + 34) + '" text-anchor="middle">False positive rate (false alarms)</text>';
+    out += '<text transform="translate(12 ' + (T + S / 2) + ') rotate(-90)" text-anchor="middle">True positive rate (recall)</text>';
+    return '<svg class="roc" viewBox="0 0 300 300" role="img" aria-label="Illustration of an ROC curve with AUC 0.80 against the random-guess diagonal">' + out + '</svg>';
+  }
+
+  var ROC_COLORS = ["var(--s1)", "var(--s2)", "var(--s3)"];
+  function rocRealSvg(q) {
+    var L = 46, T = 14, S = 236, out = "";
+    function X(v) { return L + v * S; }
+    function Y(v) { return T + (1 - v) * S; }
+    [0, 0.25, 0.5, 0.75, 1].forEach(function (t) {
+      out += '<line class="gridline" x1="' + X(t) + '" x2="' + X(t) + '" y1="' + T + '" y2="' + (T + S) + '"/>';
+      out += '<line class="gridline" x1="' + L + '" x2="' + (L + S) + '" y1="' + Y(t) + '" y2="' + Y(t) + '"/>';
+      out += '<text x="' + X(t) + '" y="' + (T + S + 16) + '" text-anchor="middle">' + t + '</text>';
+      out += '<text x="' + (L - 6) + '" y="' + (Y(t) + 4) + '" text-anchor="end">' + t + '</text>';
+    });
+    out += '<line x1="' + X(0) + '" y1="' + Y(0) + '" x2="' + X(1) + '" y2="' + Y(1) + '" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 5"/>';
+    q.roc.forEach(function (c, i) {
+      out += '<path d="' + c.pts.map(function (p, k) { return (k ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1); }).join(" ") + '" fill="none" stroke="' + ROC_COLORS[i] + '" stroke-width="2"/>';
+    });
+    out += '<text x="' + X(0.5) + '" y="' + Y(0.34) + '" class="ink">Random guess: 0.50</text>';
+    out += '<text x="' + (L + S / 2) + '" y="' + (T + S + 34) + '" text-anchor="middle">False positive rate (false alarms)</text>';
+    out += '<text transform="translate(12 ' + (T + S / 2) + ') rotate(-90)" text-anchor="middle">True positive rate (recall)</text>';
+    return '<svg class="roc" viewBox="0 0 300 300" role="img" aria-label="ROC curves of the three models on the test set">' + out + '</svg>';
+  }
+  function p5ImpSvg(q) {
+    return hbars(q.importance.map(function (m) { return { label: m.var, value: m.v, color: m.var === "Glucose" ? "var(--s2)" : "var(--s1)", text: m.v.toFixed(2), tip: m.var + ": importance " + m.v.toFixed(3) }; }),
+      { max: 0.4, ticks: [0, 0.1, 0.2, 0.3, 0.4], tickFmt: function (t) { return String(t); }, labelW: 120, rightPad: 44, aria: "Random-forest importance per variable" });
+  }
+  function p5MissedSvg(q) {
+    return hbars(q.missed.map(function (m) { return { label: m.name, value: m.v, color: m.name === "Glucose only" ? "var(--axis)" : "var(--s1)", text: m.v + " missed", tip: m.name + ": " + m.v + " of " + q.diabetic + " missed, " + m.fa + " false alarms" }; }),
+      { max: 30, ticks: [0, 10, 20, 30], tickFmt: function (t) { return String(t); }, labelW: 140, rightPad: 76, aria: "Diabetic test patients missed per model" });
+  }
+
+  /* ---------- sections ---------- */
+  function renderHero(s) {
+    var st = stats(s), nx = nextTask(s);
+    var cur = nx ? nx.phase : s.phases[s.phases.length - 1];
+    var note = "";
+    if (mode === "readonly") note = '<p class="notice warn">This copy is read-only, so ticks and new log entries can’t be saved here.' + (s.liveUrl && /^https:\/\//.test(s.liveUrl) ? ' Use the <a href="' + esc(s.liveUrl) + '" target="_blank" rel="noopener">live tracker</a>.' : ' Use the live tracker on claude.ai.') + '</p>';
+    if (mode === "connecting") note = '<p class="notice">Connecting so your ticks can be saved…</p>';
+    if (noticeText) note += '<p class="notice warn" role="status">' + esc(noticeText) + '</p>';
+    return '<header class="hero"><div class="wrap hero-in"><div>' +
+      '<p class="eyebrow">CEC427 · Fundamentals of Data Analytics · Suh Blane Sanyang</p>' +
+      '<h1>Diabetes Risk Prediction</h1>' +
+      '<p class="lede">Predicting diabetes from routine clinical measurements, following the six phases of the Data Analytics Lifecycle (DALC). Tick tasks as they are done; the page saves them for both of us.</p>' +
+      '<div class="chips"><span class="chip good"><span class="dot"></span>Proposal approved · 1 Dec 2026</span><span class="chip">Python · Jupyter Notebook</span><span class="chip">Pima Indians Diabetes · ' + s.facts.rows + ' patients</span></div>' +
+      note + '</div>' +
+      '<div class="stat-panel"><div><p class="eyebrow">Overall progress</p><p class="big">' + st.pct + '%</p></div>' +
+      '<div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + st.pct + '"><span style="width:' + st.pct + '%"></span></div>' +
+      '<p class="meta">' + st.done + ' of ' + st.total + ' tasks · now in Phase ' + cur.num + ', ' + esc(cur.name) + ' (' + esc(cur.section) + ')</p>' +
+      (nx ? '<div class="next"><p class="eyebrow">Up next</p><strong>' + esc(nx.task.text) + '</strong><p class="meta mono">' + esc(nx.phase.notebook) + '</p></div>' : '<div class="next"><strong>All tasks done.</strong></div>') +
+      '</div></div></header>';
+  }
+
+  function renderNav() {
+    return '<nav class="topnav" aria-label="Sections"><div class="wrap">' +
+      '<a href="#overview">Overview</a><a href="#checklist">Checklist</a><a href="#outcomes">Expected outcomes</a><a href="#log">Log &amp; SWOT</a><a href="#folder">Project folder</a></div></nav>';
+  }
+
+  function renderOverview(s) {
+    var cards = s.phases.map(function (p) {
+      var d = p.tasks.filter(function (t) { return t.done; }).length, stt = phaseStatus(s, p);
+      var chip = stt === "done" ? '<span class="chip good">Done</span>' : stt === "active" ? '<span class="chip accent">In progress</span>' : '<span class="chip">Not started</span>';
+      var wk = p.weeks[0] === p.weeks[1] ? "Week " + p.weeks[0] : "Weeks " + p.weeks[0] + "–" + p.weeks[1];
+      return '<article class="phase-card"><div class="row"><span class="phase-num">PHASE ' + p.num + ' · ' + esc(p.section) + '</span>' + chip + '</div>' +
+        '<h3>' + esc(p.name) + '</h3><div class="mini' + (d === p.tasks.length ? " full" : "") + '"><span style="width:' + Math.round(d / p.tasks.length * 100) + '%"></span></div>' +
+        '<p class="meta">' + d + ' of ' + p.tasks.length + ' tasks · ' + wk + '</p><p class="meta mono">' + esc(p.notebook) + '</p></article>';
+    }).join("");
+    var tl = '<div class="tl-grid"><span></span>' + [1, 2, 3, 4, 5, 6, 7, 8].map(function (w) { return '<span class="tl-head">W' + w + '</span>'; }).join("");
+    s.phases.forEach(function (p, i) {
+      var stt = phaseStatus(s, p), row = i + 2;
+      tl += '<span style="grid-column:1;grid-row:' + row + '">' + p.num + '. ' + esc(p.name) + '</span>';
+      tl += '<span class="tl-bar ' + (stt === "done" ? "done" : stt === "active" ? "active" : "") + '" style="grid-row:' + row + ';grid-column:' + (p.weeks[0] + 1) + ' / ' + (p.weeks[1] + 2) + '" data-tip="' + esc(p.name + " · " + (stt === "done" ? "done" : stt === "active" ? "in progress" : "not started")) + '" tabindex="0"></span>';
+    });
+    tl += '</div>';
+    return '<section class="block" id="overview"><div class="wrap">' +
+      '<div class="block-head"><p class="eyebrow">Overview</p><h2>The DALC at a glance</h2><p class="muted">Each ring segment is one phase; it fills as its tasks are ticked. Work moves on only when the phase’s checkpoint question can be answered.</p></div>' +
+      '<div class="overview"><div class="ring-box">' + ringSvg(s) + '<div class="legend"><span><i class="sw" style="background:var(--good-mark)"></i>Phase done</span><span><i class="sw" style="background:var(--accent)"></i>In progress</span><span><i class="sw" style="background:var(--line)"></i>To do</span></div></div>' +
+      '<div class="phase-grid">' + cards + '</div></div>' +
+      '<div class="timeline"><p class="eyebrow" style="margin-bottom:10px">Timeline · 8 weeks (proposal §10)</p>' + tl + '</div>' +
+      '</div></section>';
+  }
+
+  function renderChecklist(s) {
+    var canEdit = mode === "edit" && !saving;
+    if (!openPhases) { var cur = nextTask(s); openPhases = new Set(cur ? [cur.phase.id] : []); }
+    var html = s.phases.map(function (p) {
+      var d = p.tasks.filter(function (t) { return t.done; }).length;
+      var open = openPhases.has(p.id) ? " open" : "";
+      var items = p.tasks.map(function (t) {
+        var pend = ops.has("task:" + t.id);
+        return '<li class="task' + (t.done ? " done" : "") + (pend ? " pending" : "") + '">' +
+          '<input type="checkbox" id="t-' + esc(t.id) + '" data-task="' + esc(t.id) + '"' + (t.done ? " checked" : "") + (canEdit ? "" : " disabled") + '>' +
+          '<label for="t-' + esc(t.id) + '">' + esc(t.text) + '</label>' +
+          '<span class="when">' + (pend ? "unsaved" : (t.done ? "done " + esc(fmtDate(t.doneOn)) : "")) + '</span></li>';
+      }).join("");
+      return '<details class="phase" data-phase="' + esc(p.id) + '"' + open + '><summary><div class="t"><span class="phase-num">PHASE ' + p.num + ' · ' + esc(p.section) + '</span><h3>' + esc(p.name) + '</h3><span class="meta mono">' + esc(p.notebook) + '</span></div>' +
+        '<span class="meta"><b class="mono">' + d + '/' + p.tasks.length + '</b> <span class="caret" aria-hidden="true">▸</span></span></summary>' +
+        '<ul class="tasks">' + items + '</ul><p class="checkpoint"><b>Checkpoint</b>' + esc(p.checkpoint) + '</p></details>';
+    }).join("");
+    return '<section class="block" id="checklist"><div class="wrap"><div class="block-head"><p class="eyebrow">Checklist</p><h2>Every step to the final model</h2><p class="muted">Grouped by DALC phase, with the proposal section and the notebook where the work happens. Tick a task, then press Save.</p></div>' + html + '</div></section>';
+  }
+
+  function renderOutcomes(s) {
+    var r = s.results, f = s.facts, canEdit = mode === "edit" && !saving;
+    var testN = Math.ceil(f.rows * 0.3), yes = Math.round(testN * f.classes.yes / f.rows), no = testN - yes, need = Math.ceil(yes * r.targets.recall);
+    function cmN(k) { return f.p5 ? ' · ' + f.p5.cm[k] : ''; }
+    var hyps = s.hypotheses.map(function (h) {
+      var stt = HYP_STATUS[h.status] || HYP_STATUS.untested, pend = ops.has("hyp:" + h.id);
+      var ctl = canEdit ? '<div class="hyp"><label class="field">Status<select id="hs-' + esc(h.id) + '" data-hyp="' + esc(h.id) + '" data-field="status">' +
+        Object.keys(HYP_STATUS).map(function (k) { return '<option value="' + k + '"' + (k === h.status ? " selected" : "") + '>' + HYP_STATUS[k].label + '</option>'; }).join("") +
+        '</select></label><label class="field">Evidence<textarea id="he-' + esc(h.id) + '" data-hyp="' + esc(h.id) + '" data-field="evidence" placeholder="What the results showed">' + esc(h.evidence) + '</textarea></label></div>' :
+        (h.evidence ? '<p>' + esc(h.evidence) + '</p>' : "");
+      return '<article class="panel hyp' + (pend ? " pending" : "") + '"><div class="row"><span class="id">' + esc(h.id) + '</span><span class="chip ' + stt.cls + '">' + stt.label + (pend ? " · unsaved" : "") + '</span></div>' +
+        '<h3>' + esc(h.text) + '</h3><p class="meta">How it is tested: ' + esc(h.test) + '</p>' + ctl + '</article>';
+    }).join("");
+    return '<section class="block" id="outcomes"><div class="wrap"><div class="block-head"><p class="eyebrow">Expected outcomes</p><h2>What success looks like</h2><p class="muted">Targets come from the proposal’s success and failure criteria (§4.8). The bars show each model’s result on the 231 unseen test patients, from notebook 04.</p></div>' +
+      '<div class="two"><div class="panel"><h3>Recall</h3><p class="cap">Share of diabetic patients the model catches. The red zone (below 0.60) counts as failure.</p>' + bulletSvg(r.models, "recall", r.targets.recall, r.targets.recallFail) + '</div>' +
+      '<div class="panel"><h3>ROC-AUC</h3><p class="cap">How well the model ranks diabetic patients above non-diabetic ones. 0.50 is a coin toss.</p>' + bulletSvg(r.models, "auc", r.targets.auc, null) + '</div></div>' +
+      '<div class="sub"><h3>Reading the test set</h3><p class="muted">The 30% test split holds ' + testN + ' patients: ' + no + ' without diabetes and ' + yes + ' with it.' + (f.p5 ? ' Opened once, in notebook 04.' : '') + '</p></div>' +
+      '<div class="two"><div class="panel"><h3>Confusion matrix' + (f.p5 ? ': random forest' : ': what each cell means') + '</h3>' +
+      '<div class="cm"><span></span><span class="h">Predicted: no diabetes</span><span class="h">Predicted: diabetes</span>' +
+      '<span class="rh">Actual: no</span><div class="c"><b>TN' + cmN('tn') + '</b>Correctly cleared</div><div class="c"><b>FP' + cmN('fp') + '</b>False alarm, leads to an extra blood test</div>' +
+      '<span class="rh">Actual: yes</span><div class="c fn"><b>FN' + cmN('fn') + '</b>Missed patient, the costliest mistake. Target: at most ' + (yes - need) + '</div><div class="c tp"><b>TP' + cmN('tp') + '</b>Caught. Target: at least ' + need + ' of ~' + yes + ' (recall ≥ ' + r.targets.recall.toFixed(2) + ')</div></div>' +
+      '<p class="cap">Recall = TP ÷ (TP + FN). That is why class weights and recall come first in this project.</p></div>' +
+      '<div class="panel"><h3>ROC curves' + (f.p5 ? ' on the test set' : ': the target shape') + '</h3>' + (f.p5 ? rocRealSvg(f.p5) + '<div class="legend">' + f.p5.roc.map(function (c, i) { return '<span><i class="sw" style="background:' + ROC_COLORS[i] + '"></i>' + esc(c.name) + ' · ' + c.auc.toFixed(2) + '</span>'; }).join('') + '</div><p class="cap">Random forest and logistic regression overlap almost everywhere; the decision tree falls below them.</p>' : rocSvg() + '<p class="cap">Illustration of the target, not a result.</p>') + '</div></div>' +
+      '<div class="sub"><h3>Hypotheses</h3><p class="muted">Accepted or rejected in Phase 5, by rules fixed before the test set was opened.</p></div><div class="three">' + hyps + '</div>' +
+      (f.p5 ? '<div class="sub"><h3>Findings · Phase 5 (test set)</h3><p class="muted">Measured once in notebook 04 on ' + f.p5.patients + ' patients the models had never seen.</p></div>' +
+      '<div class="three"><div class="panel"><h3>What the forest relies on (IH1)</h3>' + p5ImpSvg(f.p5) + '<p class="cap">Random-forest importance; all eight add up to 1. Glucose leads by a wide margin.</p></div>' +
+      '<div class="panel"><h3>Diabetic patients missed (RQ3)</h3>' + p5MissedSvg(f.p5) + '<p class="cap">Out of ' + f.p5.diabetic + ', at each model’s cut-off. False alarms are almost the same for all (41 to 43).</p></div>' +
+      '<div class="panel"><h3>Does cleaning help? (RQ2)</h3>' + p4CleanSvg(f.p5) + '<p class="cap">ROC-AUC. On the test set, fixing the disguised zeros made no measurable difference.</p></div></div>' : '') +
+      '<div class="sub"><h3>Findings so far · Phase 2 (real data)</h3><p class="muted">Measured in notebook 01 on all ' + f.rows + ' patients.</p></div>' +
+      '<div class="three"><div class="panel"><h3>Disguised zeros per variable</h3>' + zerosSvg(f) + '<p class="cap">Impossible zeros, recoded as missing and then imputed.</p></div>' +
+      '<div class="panel"><h3>Class balance</h3>' + classSvg(f) + '<div class="legend"><span><i class="sw" style="background:var(--s1)"></i>No diabetes · ' + f.classes.no + '</span><span><i class="sw" style="background:var(--s2)"></i>Diabetes · ' + f.classes.yes + '</span></div><p class="cap">Always guessing “no diabetes” would already be ' + (f.classes.no / f.rows * 100).toFixed(1) + '% accurate, so accuracy alone is misleading.</p></div>' +
+      '<div class="panel"><h3>Insulin spread after imputation</h3>' + insulinSvg(f) + '<p class="cap">Standard deviation in µU/ml. Median filling squashes the spread; iterative imputation keeps more of it.</p></div></div>' +
+      (f.p3 ? '<div class="sub"><h3>Findings so far · Phase 3 (real data)</h3><p class="muted">Measured in notebook 02 on real measurements only (missing values skipped).</p></div>' +
+      '<div class="three"><div class="panel"><h3>Each variable on its own (IH1)</h3>' + separationSvg(f.p3) + '<p class="cap">ROC-AUC using one variable alone. Glucose leads at 0.79, close to the 0.80 target by itself, so a glucose-only baseline was added to Phase 4.</p></div>' +
+      '<div class="panel"><h3>Diabetes rate by BMI and age (IH2)</h3>' + ih2Svg(f.p3) + '<p class="cap">Both factors together: ' + Math.round(f.p3.ih2[3].rate) + '%. If the two effects simply added up we would expect ' + Math.round(f.p3.ih2Additive) + '%, so riskier together but no sign of an interaction yet.</p></div>' +
+      '<div class="panel"><h3>Strongest correlations</h3>' + pairsSvg(f.p3) + '<p class="cap">All moderate and medically expected. None reaches 0.8, so all 8 variables stay in the model.</p></div></div>' : '') +
+      (f.p4 ? '<div class="sub"><h3>Findings so far · Phase 4 (training set only)</h3><p class="muted">5-fold cross-validation in notebook 03. No test patient was used here.</p></div>' +
+      '<div class="three"><div class="panel"><h3>Model comparison (IH3)</h3>' + p4AucSvg(f.p4) + '<p class="cap">ROC-AUC. Random forest and logistic regression are tied, and both beat glucose alone.</p></div>' +
+      '<div class="panel"><h3>Lowering the threshold</h3>' + p4MissedSvg(f.p4) + '<p class="cap">Diabetic patients missed, out of ' + f.p4.diabetic + '. The lower threshold costs extra false alarms: 17 more for the forest, 34 more for logistic regression.</p></div>' +
+      '<div class="panel"><h3>Does cleaning help? (RQ2)</h3>' + p4CleanSvg(f.p4) + '<p class="cap">ROC-AUC. A small but consistent gain of about 0.01 for the two best models.</p></div></div>' : '') +
+      '</div></section>';
+  }
+
+  function renderLog(s) {
+    var canEdit = mode === "edit" && !saving;
+    var counts = { all: s.log.length };
+    Object.keys(TYPES).forEach(function (k) { counts[k] = s.log.filter(function (e) { return e.type === k; }).length; });
+    var filters = [["all", "All"], ["mistake", "Mistakes & solutions"], ["challenge", "Challenges"], ["strength", "Strengths"], ["opportunity", "Opportunities"]].map(function (f) {
+      return '<button type="button" class="filter" data-filter="' + f[0] + '" aria-pressed="' + (logFilter === f[0]) + '">' + f[1] + ' · ' + counts[f[0]] + '</button>';
+    }).join("");
+    var list = s.log.filter(function (e) { return logFilter === "all" || e.type === logFilter; });
+    var order = ["mistake", "challenge", "strength", "opportunity"];
+    list.sort(function (a, b) { return order.indexOf(a.type) - order.indexOf(b.type) || (a.date < b.date ? 1 : -1); });
+    var cards = list.map(function (e) {
+      var t = TYPES[e.type] || TYPES.challenge, pend = ops.has("log-add:" + e.id);
+      return '<article class="entry' + (pend ? " pending" : "") + '"><div class="row"><span class="chip ' + t.cls + '">' + t.label + '</span><span class="meta mono">' + (e.phase ? "Phase " + esc(e.phase) + " · " : "") + esc(fmtDate(e.date)) + (pend ? " · unsaved" : "") + '</span></div>' +
+        '<h3>' + esc(e.title) + '</h3>' + (e.detail ? '<p>' + esc(e.detail) + '</p>' : "") +
+        (e.solution ? '<p class="sol"><b>Solution:</b> ' + esc(e.solution) + '</p>' : "") +
+        (canEdit ? '<div><button type="button" class="del" data-del="' + esc(e.id) + '">Remove</button></div>' : "") + '</article>';
+    }).join("") || '<p class="muted">No entries of this kind yet.</p>';
+    var form = canEdit ? '<form class="add-form" id="add-form"><h3>Add an entry</h3><div class="grid">' +
+      '<label class="field">Kind<select id="add-type" name="type">' + Object.keys(TYPES).map(function (k) { return '<option value="' + k + '"' + (k === addType ? " selected" : "") + '>' + TYPES[k].label + '</option>'; }).join("") + '</select></label>' +
+      '<label class="field">Phase<select id="add-phase" name="phase"><option value="0">General</option>' + s.phases.map(function (p) { return '<option value="' + p.num + '">' + p.num + '. ' + esc(p.name) + '</option>'; }).join("") + '</select></label>' +
+      '<label class="field">Title<input type="text" id="add-title" name="title" required maxlength="140" placeholder="What happened, in a few words"></label></div>' +
+      '<label class="field">Details<textarea id="add-detail" name="detail" maxlength="600" placeholder="Context, numbers, the error message"></textarea></label>' +
+      '<label class="field" id="add-sol-wrap"' + (addType === "mistake" ? "" : " hidden") + '>Solution<textarea id="add-solution" name="solution" maxlength="600" placeholder="How it was fixed"></textarea></label>' +
+      '<button class="btn" type="submit">Add entry</button></form>' : "";
+    return '<section class="block" id="log"><div class="wrap"><div class="block-head"><p class="eyebrow">Log &amp; SWOT</p><h2>Mistakes, solutions, challenges, strengths and opportunities</h2><p class="muted">A running record for the report’s limitations, lessons learned and future-work sections.</p></div>' +
+      '<div class="filters" role="group" aria-label="Filter entries">' + filters + '</div><div class="log-grid">' + cards + '</div>' + form + '</div></section>';
+  }
+
+  function renderFolder(s) {
+    var rows = s.folder.map(function (f) { return '<tr><td>' + esc(f.path) + '</td><td>' + esc(f.what) + '</td></tr>'; }).join("");
+    return '<section class="block" id="folder"><div class="wrap"><div class="block-head"><p class="eyebrow">Project folder</p><h2>Where everything is saved</h2><p class="muted mono">E:\\School\\CEC427-Diabetes-Project\\</p></div>' +
+      '<div class="tree"><table><tbody>' + rows + '</tbody></table></div></div></section>' +
+      '<footer><div class="wrap">Last saved ' + esc(fmtDate(saved.updated)) + ' · version ' + esc(saved.rev) + '</div></footer>';
+  }
+
+  function renderSaveBar() {
+    var n = ops.size;
+    if (!n || mode !== "edit") return "";
+    return '<div class="savebar" role="region" aria-label="Unsaved changes"><div class="wrap"><span>' + (saving ? "Saving…" : n + " unsaved change" + (n === 1 ? "" : "s")) + '</span>' +
+      '<span class="actions"><button type="button" class="btn ghost" data-act="discard"' + (saving ? " disabled" : "") + '>Discard</button><button type="button" class="btn" data-act="save"' + (saving ? " disabled" : "") + '>Save</button></span></div></div>';
+  }
+
+  function render() {
+    var s = working();
+    var y = window.scrollY;
+    app.innerHTML = renderHero(s) + renderNav() + renderOverview(s) + renderChecklist(s) + renderOutcomes(s) + renderLog(s) + renderFolder(s) + renderSaveBar() + '<div id="tip" hidden></div>';
+    window.scrollTo(0, y);
+  }
+
+  /* ---------- saving ---------- */
+  function buildDocument(st) {
+    var json = JSON.stringify(st, null, 1).replace(/</g, "\\u003c");
+    var close = "</scr" + "ipt>";
+    return '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">' +
+      HEAD_BITS + '<style id="tracker-style">' + styleText + '</style></head><body><div id="app"></div>' +
+      '<script type="application/json" id="tracker-state">' + json + close +
+      '<script id="tracker-app">' + appText + close + '</body></html>';
+  }
+  function stash() { try { sessionStorage.setItem(STASH_KEY, JSON.stringify(Array.from(ops.values()))); } catch (e) { /* storage unavailable */ } }
+  function clearStash() { try { sessionStorage.removeItem(STASH_KEY); } catch (e) { /* storage unavailable */ } }
+  function restoreStash() {
+    var list = null;
+    try { list = JSON.parse(sessionStorage.getItem(STASH_KEY) || "null"); } catch (e) { list = null; }
+    clearStash();
+    if (!Array.isArray(list)) return;
+    list.forEach(function (op) { if (op && op.k && !reflected(saved, op)) ops.set(opKey(op), op); });
+  }
+  function save() {
+    if (!api || saving || !ops.size) return;
+    var next = working();
+    next.rev = (saved.rev || 0) + 1;
+    next.updated = today();
+    saving = true; noticeText = ""; render();
+    stash();
+    api.publish(buildDocument(next)).then(function () {
+      /* the viewer reloads this page to the new version */
+    }, function (err) {
+      saving = false;
+      var code = err && err.code;
+      if (code === "conflict") { noticeText = "A newer version was saved elsewhere. It is loading now, and your unsaved changes will be put back."; render(); return; }
+      clearStash();
+      if (["not_writer", "not_granted", "not_declared", "consent_required", "capability_disabled", "capability_removed"].indexOf(code) !== -1) {
+        mode = "readonly"; noticeText = "This view can’t save changes. Open the tracker from your own claude.ai account to tick tasks.";
+      } else if (code === "rate_limited") {
+        noticeText = "Saved too often in a short time. Wait a minute, then press Save again.";
+      } else if (code === "too_large") {
+        noticeText = "The tracker has grown too large to save. Remove a few log entries, then press Save.";
+      } else {
+        noticeText = "The save didn’t go through. Press Save to try again.";
+      }
+      render();
+    });
+  }
+
+  /* ---------- events ---------- */
+  app.addEventListener("change", function (ev) {
+    var el = ev.target;
+    if (el.dataset.task) { setOp({ k: "task", id: el.dataset.task, done: el.checked, doneOn: today() }); return; }
+    if (el.dataset.hyp) {
+      var h = working().hypotheses.find(function (x) { return x.id === el.dataset.hyp; });
+      if (!h) return;
+      var op = { k: "hyp", id: h.id, status: h.status, evidence: h.evidence };
+      op[el.dataset.field] = el.value;
+      setOp(op);
+      return;
+    }
+    if (el.id === "add-type") {
+      addType = el.value;
+      var w = document.getElementById("add-sol-wrap");
+      if (w) w.hidden = addType !== "mistake";
+    }
+  });
+  app.addEventListener("click", function (ev) {
+    var b = ev.target.closest("button");
+    if (!b) return;
+    if (b.dataset.filter) { logFilter = b.dataset.filter; render(); return; }
+    if (b.dataset.del) { setOp({ k: "log-del", id: b.dataset.del }); return; }
+    if (b.dataset.act === "save") { save(); return; }
+    if (b.dataset.act === "discard") { ops.clear(); noticeText = ""; render(); }
+  });
+  app.addEventListener("submit", function (ev) {
+    if (ev.target.id !== "add-form") return;
+    ev.preventDefault();
+    var fd = new FormData(ev.target);
+    var title = String(fd.get("title") || "").trim();
+    if (!title) return;
+    var type = String(fd.get("type") || "challenge");
+    var entry = { id: "u" + Date.now().toString(36), type: type, phase: Number(fd.get("phase") || 0), date: today(), title: title, detail: String(fd.get("detail") || "").trim() };
+    var sol = String(fd.get("solution") || "").trim();
+    if (type === "mistake" && sol) entry.solution = sol;
+    addType = type;
+    setOp({ k: "log-add", entry: entry });
+  });
+
+  function showTip(el, x, y) {
+    var tip = document.getElementById("tip");
+    if (!tip) return;
+    tip.textContent = el.getAttribute("data-tip");
+    tip.hidden = false;
+    var w = tip.offsetWidth, h = tip.offsetHeight;
+    tip.style.left = Math.min(window.innerWidth - w - 8, Math.max(8, x + 12)) + "px";
+    tip.style.top = Math.max(8, y - h - 12) + "px";
+  }
+  function hideTip() { var tip = document.getElementById("tip"); if (tip) tip.hidden = true; }
+  app.addEventListener("pointermove", function (ev) {
+    var el = ev.target.closest ? ev.target.closest("[data-tip]") : null;
+    if (el) showTip(el, ev.clientX, ev.clientY); else hideTip();
+  });
+  app.addEventListener("pointerleave", hideTip);
+  app.addEventListener("toggle", function (ev) {
+    var d = ev.target;
+    if (!d.dataset || !d.dataset.phase || !openPhases) return;
+    if (d.open) openPhases.add(d.dataset.phase); else openPhases.delete(d.dataset.phase);
+  }, true);
+  app.addEventListener("focusin", function (ev) {
+    var el = ev.target.closest ? ev.target.closest("[data-tip]") : null;
+    if (!el) return;
+    var r = el.getBoundingClientRect();
+    showTip(el, r.left + r.width / 2, r.top);
+  });
+  app.addEventListener("focusout", hideTip);
+  window.addEventListener("beforeunload", function (ev) { if (ops.size && !saving) { ev.preventDefault(); ev.returnValue = ""; } });
+
+  /* ---------- start ---------- */
+  restoreStash();
+  render();
+  if (!window.claude || typeof window.claude.use !== "function") {
+    mode = "readonly"; render();
+  } else {
+    window.claude.use("artifact").then(function (ns) {
+      api = ns;
+      mode = ns ? "edit" : "readonly";
+      render();
+    }, function () { mode = "readonly"; render(); });
+  }
+})();
+</script></body></html>

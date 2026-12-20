@@ -1,0 +1,23 @@
+{
+  "seed": 42,
+  "imputation": "median",
+  "best_model_in_cv": "Random forest",
+  "target_recall": 0.8,
+  "thresholds": {
+    "Logistic regression": 0.43,
+    "Decision tree": 0.51,
+    "Random forest": 0.44
+  },
+  "settings": {
+    "Logistic regression": {
+      "C": 0.1
+    },
+    "Decision tree": {
+      "max_depth": 3
+    },
+    "Random forest": {
+      "max_depth": 5,
+      "n_estimators": 300
+    }
+  }
+}

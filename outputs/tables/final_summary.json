@@ -1,0 +1,59 @@
+{
+  "best_model": "Random forest",
+  "success": true,
+  "test": {
+    "Always predict no diabetes": {
+      "ROC-AUC": 0.5,
+      "recall": 0.0,
+      "F1": 0.0,
+      "accuracy": 0.6494,
+      "missed": 81,
+      "false alarms": 0
+    },
+    "Glucose only": {
+      "cut-off": 0.5,
+      "ROC-AUC": 0.7969,
+      "recall": 0.6543,
+      "precision": 0.5638,
+      "F1": 0.6057,
+      "accuracy": 0.7013,
+      "missed": 28,
+      "false alarms": 41
+    },
+    "Logistic regression": {
+      "cut-off": 0.43,
+      "ROC-AUC": 0.8373,
+      "recall": 0.7778,
+      "precision": 0.5943,
+      "F1": 0.6738,
+      "accuracy": 0.7359,
+      "missed": 18,
+      "false alarms": 43
+    },
+    "Decision tree": {
+      "cut-off": 0.51,
+      "ROC-AUC": 0.7923,
+      "recall": 0.7901,
+      "precision": 0.6038,
+      "F1": 0.6845,
+      "accuracy": 0.7446,
+      "missed": 17,
+      "false alarms": 42
+    },
+    "Random forest": {
+      "cut-off": 0.44,
+      "ROC-AUC": 0.8374,
+      "recall": 0.8272,
+      "precision": 0.6147,
+      "F1": 0.7053,
+      "accuracy": 0.7576,
+      "missed": 14,
+      "false alarms": 42
+    }
+  },
+  "hypotheses": {
+    "IH1": true,
+    "IH2": false,
+    "IH3": false
+  }
+}

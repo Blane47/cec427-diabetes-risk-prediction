@@ -1,0 +1,10 @@
+# Jupyter / Python
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+
+# Office lock files
+~$*
+
+# Not part of this project (a CEC427 lab notebook saved here by mistake)
+CEC427Lab4.ipynb
